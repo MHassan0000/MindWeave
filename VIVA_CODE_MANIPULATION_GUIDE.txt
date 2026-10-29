@@ -1,0 +1,499 @@
+MINDWEAVE: HTML, CSS, AND JAVASCRIPT VIVA PRACTICE
+
+This guide explains how the code works and shows small changes that an examiner
+might ask you to make. The examples are intentionally simple.
+
+
+1. THE THREE FILES
+
+index.html
+Creates the structure of the page: sidebar, toolbar, graph, list, note details,
+and the note form.
+
+style.css
+Controls the appearance: colors, sizes, spacing, layout, dark mode, and mobile
+screen rules.
+
+script.js
+Controls behavior: creating notes, editing, deleting, searching, connecting,
+switching views, changing theme, and saving data in localStorage.
+
+A simple way to explain their relationship is:
+
+HTML = structure
+CSS = appearance
+JavaScript = behavior
+
+
+2. HTML BASICS IN THIS PROJECT
+
+HTML elements describe what each part of the page is.
+
+Examples:
+
+<aside>   = sidebar or supporting content
+<main>    = main page content
+<header>  = top section
+<section> = a grouped part of the page
+<button>  = clickable action
+<form>    = collects note details
+<input>   = one-line user input
+<textarea> = multi-line note content
+
+IDs and classes
+
+An id identifies one unique element:
+
+  <button id="new-note">New Note</button>
+
+JavaScript can find it with:
+
+  document.getElementById('new-note')
+
+This project uses a short helper for the same job:
+
+  const $ = (id) => document.getElementById(id);
+  $('new-note')
+
+A class can be shared by many elements:
+
+  class="button button-primary"
+
+CSS selects these classes with a dot:
+
+  .button
+  .button-primary
+
+The hidden attribute hides an element:
+
+  <section id="list-view" hidden>
+
+JavaScript can show or hide it:
+
+  $('list-view').hidden = false;
+  $('list-view').hidden = true;
+
+Accessibility attributes
+
+aria-label explains a control to screen readers.
+aria-pressed tells whether a toggle is active.
+The label for="note-title" is connected to id="note-title".
+
+
+3. SIMPLE HTML CHANGES TO PRACTICE
+
+TASK A: Change the main heading
+
+Find this in index.html:
+
+  <h1>My Knowledge Space</h1>
+
+Change it to:
+
+  <h1>My Learning Map</h1>
+
+Explanation: h1 is the main heading of the page. This changes static text only.
+
+
+TASK B: Change a form placeholder
+
+Find the note title input and change:
+
+  placeholder="Give your idea a name"
+
+to:
+
+  placeholder="Enter a note title"
+
+Explanation: A placeholder is a hint. It disappears when the user types.
+
+
+TASK C: Change the title length limit
+
+The title input contains:
+
+  maxlength="120"
+
+Changing it to maxlength="60" limits input to 60 characters.
+
+Explanation: This is built-in HTML validation. JavaScript does not need to count
+the characters manually.
+
+
+TASK D: Add a simple line of text
+
+Below the h1, add:
+
+  <p>Organize your learning in one place.</p>
+
+Explanation: The p element creates a paragraph. Existing CSS already styles the
+paragraph inside .workspace-heading.
+
+
+4. CSS BASICS IN THIS PROJECT
+
+A CSS rule has a selector and declarations:
+
+  .button-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+.button-primary is the selector.
+background and color are properties.
+The values decide how the element looks.
+
+Common selectors:
+
+  body                 selects the body element
+  .button               selects every element with class="button"
+  #storage-status       selects the element with that id
+  .button:hover         selects the button while the mouse is over it
+  .sidebar .icon        selects icons inside the sidebar
+
+CSS variables
+
+The colors near the top of style.css are variables:
+
+  :root {
+    --accent: #326e5d;
+    --page: #f7f8f5;
+  }
+
+They are used like this:
+
+  background: var(--accent);
+
+Changing one variable updates every rule that uses it. Dark mode has another set
+under :root[data-theme="dark"].
+
+Box model
+
+content = the text or image
+padding = space inside the element
+border  = line around the element
+margin  = space outside the element
+
+Layout
+
+display: flex is mainly used for rows or columns.
+display: grid is used for larger page layout.
+gap adds space between flex or grid children.
+
+Responsive CSS
+
+A media query applies rules only at certain screen sizes:
+
+  @media (max-width: 700px) {
+    .app { display: flex; }
+  }
+
+This means the rule is used when the screen is 700 pixels wide or smaller.
+
+
+5. SIMPLE CSS CHANGES TO PRACTICE
+
+TASK A: Change the main green color
+
+In :root, change:
+
+  --accent: #326e5d;
+
+For example:
+
+  --accent: #3568a8;
+
+Also change the dark-mode --accent if the examiner wants both themes updated.
+
+Explanation: The buttons, highlights, and selected items reuse this variable.
+
+
+TASK B: Make the main heading larger
+
+Find:
+
+  h1 {
+    font-size: 26px;
+  }
+
+Change 26px to 30px.
+
+Explanation: font-size controls text size. px means pixels.
+
+
+TASK C: Make note cards more rounded
+
+Find .graph-node and change:
+
+  border-radius: 10px;
+
+to:
+
+  border-radius: 18px;
+
+Explanation: A larger border-radius makes corners more rounded.
+
+
+TASK D: Make the sidebar wider
+
+At the top of style.css, change:
+
+  --sidebar-width: 232px;
+
+to:
+
+  --sidebar-width: 260px;
+
+Explanation: .app uses this variable in grid-template-columns, so the layout
+automatically gives the sidebar more width.
+
+
+TASK E: Change a hover effect
+
+Example:
+
+  .button-primary:hover {
+    background: var(--accent-hover);
+  }
+
+The :hover pseudo-class applies only while the pointer is over the button.
+
+
+6. JAVASCRIPT BASICS IN THIS PROJECT
+
+The state object stores the current application data:
+
+  const state = {
+    notes: [],
+    connections: [],
+    selectedId: null,
+    query: '',
+    view: 'graph'
+  };
+
+notes contains all notes.
+connections contains links between note IDs.
+selectedId remembers the open note.
+query stores search text.
+view stores either graph or list.
+
+Functions
+
+A function groups reusable instructions:
+
+  function getNote(id) {
+    return state.notes.find((note) => note.id === id);
+  }
+
+This searches the notes array and returns the note with the matching ID.
+
+Events
+
+JavaScript listens for user actions:
+
+  $('theme-toggle').addEventListener('click', toggleTheme);
+
+When the theme button is clicked, toggleTheme runs.
+
+DOM updates
+
+textContent changes visible text safely:
+
+  $('storage-status').textContent = 'Saved';
+
+classList changes CSS classes:
+
+  button.classList.add('is-active');
+  button.classList.remove('is-active');
+  button.classList.toggle('is-active', true);
+
+Creating elements
+
+The app creates note cards with JavaScript because notes can change while the
+app is running. It uses document.createElement and replaceChildren.
+
+localStorage
+
+localStorage saves text in the browser. The app converts objects to JSON:
+
+  JSON.stringify(workspace)
+
+It converts saved JSON text back into objects with:
+
+  JSON.parse(raw)
+
+
+7. HOW A NOTE IS SAVED
+
+The saveNote function follows these steps:
+
+1. event.preventDefault() stops the form from reloading the page.
+2. It reads and trims the title.
+3. It rejects an empty title.
+4. It reads content and tags.
+5. It updates an existing note or pushes a new note into state.notes.
+6. render() redraws the interface.
+7. persist() saves the new state in localStorage.
+
+This pattern can be remembered as:
+
+READ INPUT -> UPDATE STATE -> RENDER -> SAVE
+
+
+8. SIMPLE JAVASCRIPT CHANGES TO PRACTICE
+
+TASK A: Start in List view on every screen
+
+Find this property in the state object:
+
+  view: mobileQuery.matches ? 'list' : 'graph',
+
+Change it to:
+
+  view: 'list',
+
+Explanation: The original uses a ternary operator. On mobile it chooses list;
+otherwise it chooses graph. The changed version always chooses list.
+
+
+TASK B: Change a toast message
+
+In saveNote, find:
+
+  persist(existing ? 'Note updated' : 'New idea added to your space');
+
+Change the second message to:
+
+  persist(existing ? 'Note updated' : 'Note created successfully');
+
+Explanation: condition ? valueA : valueB is a ternary operator. If existing is
+truthy, the first message is used. Otherwise the second message is used.
+
+
+TASK C: Search titles only
+
+The matches function currently searches title and content:
+
+  (note.title + ' ' + note.content).toLowerCase().includes(query)
+
+To search titles only, use:
+
+  note.title.toLowerCase().includes(query)
+
+Explanation: toLowerCase makes the search case-insensitive. includes checks
+whether the query exists inside the title.
+
+
+TASK D: Show a message when New Note is clicked
+
+For a quick demonstration, find this listener in bindEvents:
+
+  $('new-note').addEventListener('click', () => beginNoteForm());
+
+Temporarily change it to:
+
+  $('new-note').addEventListener('click', () => {
+    alert('Opening the note form');
+    beginNoteForm();
+  });
+
+Explanation: The click runs both statements in order. Remove the alert after the
+demonstration because alerts interrupt the user experience.
+
+
+TASK E: Change the zoom limit
+
+In zoomTo, the value is limited with:
+
+  Math.max(0.45, Math.min(1.5, ...))
+
+0.45 is the minimum zoom and 1.5 is the maximum. Changing 1.5 to 2 allows zoom
+up to 200 percent. The zoom-in disabled check should also change from 1.5 to 2.
+
+
+9. A SMALL THREE-FILE PRACTICE TASK
+
+Question: Add a button that clears the search box.
+
+This project already has one, but it is a useful example of how the files work
+together.
+
+HTML creates it:
+
+  <button id="clear-search">Clear</button>
+
+CSS styles it:
+
+  #clear-search {
+    color: var(--muted);
+  }
+
+JavaScript gives it behavior:
+
+  $('clear-search').addEventListener('click', () => {
+    state.query = '';
+    $('search-input').value = '';
+    render();
+  });
+
+The important idea is that HTML creates the control, CSS changes how it looks,
+and JavaScript decides what happens when it is clicked.
+
+
+10. COMMON VIVA QUESTIONS
+
+Q: Why use an id for new-note?
+A: It is one unique button that JavaScript needs to find.
+
+Q: Why use classes such as button on several elements?
+A: Classes allow reusable styling and reduce repeated CSS.
+
+Q: What is the DOM?
+A: It is the browser's object representation of the HTML page. JavaScript reads
+and changes it.
+
+Q: What is event.preventDefault() doing?
+A: It prevents the form's normal page reload so JavaScript can save the note.
+
+Q: Why call render after changing state?
+A: State contains the data, but render updates the visible interface.
+
+Q: Why use textContent instead of innerHTML for note text?
+A: textContent displays user input as text and does not execute HTML code.
+
+Q: What is a media query?
+A: A CSS condition used to apply different styles at different screen sizes.
+
+Q: What is localStorage?
+A: Browser storage that keeps string data after refresh. It is local to that
+browser and is not an online database.
+
+Q: What does === mean?
+A: Strict equality. It compares values without automatic type conversion.
+
+Q: What does const mean?
+A: The variable cannot be reassigned. Objects and arrays stored in it can still
+have their contents updated.
+
+
+11. SAFE VIVA WORKFLOW
+
+When asked to make a change:
+
+1. Repeat the requested change in your own words.
+2. Identify the correct file: structure, appearance, or behavior.
+3. Find the element by its text, id, class, or function name.
+4. Make one small change.
+5. Save and refresh the browser.
+6. Explain what changed and why.
+7. If it fails, open the browser console and check for an error and line number.
+
+Do not change many things at once. A small change is easier to explain and undo.
+
+
+12. BEST SHORT EXPLANATION OF THE WHOLE PROJECT
+
+"MindWeave is a vanilla HTML, CSS, and JavaScript note application. HTML defines
+the interface, CSS provides the responsive light and dark themes, and JavaScript
+stores application state and responds to events. When data changes, render
+functions update the DOM, and localStorage keeps the notes after a refresh."

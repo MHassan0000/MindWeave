@@ -1,0 +1,92 @@
+MINDWEAVE: QUICK VIVA GUIDE
+
+1. What the project does
+
+MindWeave is a visual note-taking app built with HTML, CSS, and vanilla JavaScript.
+Users save notes, add tags, and connect ideas. Graph view shows relationships; List view
+provides simple browsing.
+
+2. What each file contains
+
+index.html: Page structure, navigation, graph area, note form, and inline SVG icons.
+style.css: Layout, typography, themes, and responsive rules. CSS variables keep colors
+and spacing consistent.
+script.js: State, note operations, rendering, event listeners,
+graph interactions, and storage.
+VIVA_GUIDE.txt: This short explanation.
+
+3. How the application works
+
+A state object holds notes, connections, selection, filters, and zoom. Each note has a
+unique ID, title, content, tags, and x/y position. A connection stores two note IDs.
+
+Saving validates the title, updates state, redraws the interface, and saves the
+workspace. Creation and editing share one form. Deletion requires confirmation and
+removes the note's connections.
+
+Connections are undirected: A to B is the same as B to A. Duplicate links and self-
+connections are rejected. Unlinking preserves both notes.
+
+4. Graph, search, and themes
+
+Cards use stored positions. SVG paths draw their connections. Pointer events handle
+dragging; a movement threshold separates dragging from clicking. Movement is divided by
+zoom to keep coordinates accurate. Lines redraw during movement.
+
+Search checks titles and content without case sensitivity. Tag filters narrow results.
+Matching graph cards remain clear; unrelated cards are dimmed. List view shows matching
+notes only.
+
+The theme button switches between light and dark. A separate preference,
+mindweave.theme.v1, remembers the choice. Without a saved choice, the app follows the
+device theme.
+
+5. Storage, safety, and accessibility
+
+localStorage stores workspace data as JSON under mindweave.workspace.v1. JSON.stringify
+converts objects to text; JSON.parse restores them. Separate load/save functions make a
+future backend easier to add.
+
+Demo notes are created only when no saved workspace exists. An intentionally empty
+workspace stays empty. try/catch handles storage failures. User content is rendered with
+textContent, so it is displayed as text rather than executed as HTML.
+
+The app supports keyboard navigation, labeled fields, focus indicators, reduced motion,
+and responsive drawers. Small screens start in List view.
+
+6. Run and demonstrate
+
+Keep the files together and open index.html in a browser. Create and edit a note,
+connect it to another note, drag a card, use search and tags, switch themes, and refresh
+to demonstrate persistence.
+
+COMMON VIVA QUESTIONS
+
+Q: What is CRUD?
+A: Create, Read, Update, and Delete.
+
+Q: What is the DOM?
+A: The browser's object representation of the page, which JavaScript
+can update.
+
+Q: Why use SVG?
+A: It draws lightweight connection lines that scale with the graph.
+
+Q: Why use unique IDs?
+A: Connections must identify notes reliably, even after titles
+change.
+
+Q: Why separate storage functions?
+A: Storage can later change without rewriting the
+whole interface.
+
+Q: Does this use a database?
+A: No. Data stays in this browser's local storage.
+
+Q: What happens when browser data is cleared?
+A: Saved notes and theme preferences are
+lost.
+
+Q: What could be added later?
+A: A backend such as Supabase for account-based storage.
+Authentication and collaboration are outside this version.
