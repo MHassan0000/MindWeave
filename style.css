@@ -1,4 +1,4 @@
-/* Design tokens keep the visual system easy to understand and adjust. */
+/* Shared colors and sizes */
 :root {
   --page: #f7f8f5;
   --panel: #fff;
@@ -56,7 +56,7 @@
   color-scheme: light;
 }
 
-/* A charcoal and sage palette keeps dark mode calm and comfortably readable. */
+/* Dark theme */
 :root[data-theme="dark"] {
   --page: #171e1c;
   --panel: #202a25;
@@ -490,7 +490,7 @@ input:focus-visible, textarea:focus-visible { outline: none; border-color: var(-
 
 .sidebar-close, .sidebar-toggle, .sidebar-backdrop { display: none; }
 
-/* Workspace and toolbar */
+/* Main workspace */
 .main-workspace {
   display: flex;
   flex-direction: column;
@@ -1014,7 +1014,7 @@ kbd {
 
 .footer-divider { color: var(--muted); padding: 0 1px; }
 
-/* List browsing uses the same notes and provides a keyboard friendly alternative. */
+/* List view */
 .list-view {
   overflow: auto;
   overscroll-behavior: contain;
@@ -1145,7 +1145,7 @@ kbd {
   max-width: 290px;
 }
 
-/* Note inspector and its shared create/edit form */
+/* Note details and form */
 .inspector {
   width: var(--inspector-width);
   min-width: 0;
@@ -1472,7 +1472,7 @@ kbd {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* On tablets the navigation becomes a drawer, leaving room to think. */
+/* Responsive layouts */
 @media (min-width: 1550px) {
   :root { --sidebar-width: 250px; --inspector-width: 330px; }
 

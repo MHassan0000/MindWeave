@@ -497,3 +497,53 @@ Do not change many things at once. A small change is easier to explain and undo.
 the interface, CSS provides the responsive light and dark themes, and JavaScript
 stores application state and responds to events. When data changes, render
 functions update the DOM, and localStorage keeps the notes after a refresh."
+
+
+APPENDIX: SCREEN QUERIES AND THE NODE GRAPH
+
+mobileQuery and sidebarQuery
+
+These are JavaScript media-query objects:
+
+  const mobileQuery = window.matchMedia('(max-width: 700px)');
+  const sidebarQuery = window.matchMedia('(max-width: 1000px)');
+
+mobileQuery.matches is true when the window is 700 pixels wide or smaller.
+The app uses it to start mobile screens in List view and to treat the note
+inspector like a full-screen mobile dialog.
+
+sidebarQuery.matches is true when the window is 1000 pixels wide or smaller.
+At that size, the normal sidebar becomes a drawer opened by the menu button.
+It also helps the app manage keyboard focus when that drawer is closed.
+
+The change listeners run when the window crosses one of these sizes, so the
+interface can update without reloading the page.
+
+
+How the node graph works
+
+Each note stores x and y coordinates. renderGraph creates one button card for
+every note and places it with left and top CSS values.
+
+The graph has two layers inside the same graph-world element:
+
+1. connection-lines is an SVG layer for the curved lines.
+2. graph-nodes contains the note cards.
+
+Because both layers share the same world and zoom, the lines stay attached to
+the cards.
+
+renderLines reads each connection's source and target note. It calculates the
+card centres and creates an SVG path between them. The C command in the path is
+a cubic Bezier curve, which creates the smooth bend.
+
+Dragging uses pointer events. startDrag records the original position,
+moveDrag changes the note's x and y values and redraws the lines, and endDrag
+saves the new position.
+
+applyZoom scales graph-world. Drag distance is divided by the zoom value so a
+card follows the pointer correctly at every zoom level.
+
+When the user presses Connect, the first note ID is stored in connectingFromId.
+Selecting another note adds a source/target pair to state.connections. The graph
+then redraws the SVG lines and saves the workspace.

@@ -1,4 +1,3 @@
-/* MindWeave: local storage, note operations, rendering, and events. No dependencies. */
 (() => {
   'use strict';
 
@@ -36,7 +35,6 @@
     returnFocus: null,
   };
 
-  // Appearance has its own preference, separate from the saved workspace.
   const themeStorage = {
     load() {
       try {
@@ -65,7 +63,7 @@
       theme === 'dark' ? '#171e1c' : '#f7f8f5');
     if (!updateInterface) return;
     syncThemeButton();
-    // Recolor the existing elements without rebuilding the form or graph.
+    // Update the colors on the cards already on screen.
     document.querySelectorAll('.graph-node, .sidebar-note, .note-list-card, .connected-note')
       .forEach((node) => {
         const id = node.dataset.id || node.querySelector('[data-id]')?.dataset.id;
@@ -93,11 +91,9 @@
     }
   }
 
-  // This runs in the head, before the page is painted, to avoid a theme flash.
+  // Set the theme before the page appears.
   applyTheme(themePreference || (systemThemeQuery.matches ? 'dark' : 'light'), false);
 
-  // Replace this adapter when a backend is added. The interface does not access
-  // localStorage directly, and a failed write never discards in-memory work.
   const storage = {
     load() {
       try {
@@ -265,7 +261,7 @@
 
   function icon(name) {
     const holder = document.createElement('span');
-    // Only constant, application-owned SVG paths enter this HTML string.
+    // These paths come from iconPaths above, not from user input.
     holder.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (iconPaths[name] || iconPaths.note) + '</svg>';
     return holder.firstElementChild;
   }
@@ -327,7 +323,6 @@
     window.setTimeout(() => notice.remove(), error ? 6500 : 3400);
   }
 
-  // Note operations mutate the workspace, then refresh only the necessary UI.
   function parseTags(value) {
     const seen = new Set();
     return value.split(',').map((tag) => tag.trim().replace(/^#+/, '')).filter((tag) => {
@@ -452,7 +447,7 @@
     state.formMode = null;
     state.editingId = null;
     state.selectedId = note.id;
-    // A saved note should remain discoverable even if it no longer matches a filter.
+    // Clear the filters if they would hide the note we just saved.
     if (!matches(note)) resetFilters(false);
     render();
     persist(existing ? 'Note updated' : 'New idea added to your space');
@@ -527,7 +522,7 @@
     persist('Connection removed');
   }
 
-  // Rendering creates all user-entered content with textContent.
+  // User text is added with textContent so it cannot become HTML.
   function render() {
     renderSidebar();
     renderCounts();
@@ -778,8 +773,7 @@
     if (rerender) { render(); $('search-input').focus({ preventScroll: true }); }
   }
 
-  // Canvas coordinates remain in world units. Pointer movement is divided by
-  // zoom, and the same transform wraps both SVG lines and note cards.
+  // The cards and their lines must use the same zoom value.
   function applyZoom() {
     const viewport = $('graph-viewport');
     const insetX = Math.max(16, (viewport.clientWidth - state.worldWidth * state.zoom) / 2);
@@ -903,7 +897,7 @@
     } else {
       $('inspector').removeAttribute('role'); $('inspector').removeAttribute('aria-modal');
     }
-    // A translated-offscreen sidebar must not remain in the keyboard tab order.
+    // Do not let the keyboard focus a closed sidebar.
     $('sidebar').inert = sidebarQuery.matches && !state.sidebarOpen;
   }
 
@@ -984,7 +978,7 @@
     document.addEventListener('pointerup', (event) => endDrag(event));
     document.addEventListener('pointercancel', (event) => endDrag(event, true));
     $('graph-nodes').addEventListener('click', (event) => {
-      // Pointer clicks are handled after the drag threshold; detail===0 is keyboard/AT.
+      // A detail value of 0 means the card was opened with the keyboard.
       const card = event.target.closest('.graph-node');
       if (card && event.detail === 0) selectNote(card.dataset.id);
     });
