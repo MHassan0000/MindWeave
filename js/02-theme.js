@@ -22,7 +22,7 @@ const themeStorage = {
 
 let themePreference = themeStorage.load();
 
-function applyTheme(theme, updateInterface = true) {
+function applyTheme(theme, updateInterface = true){
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
     theme === 'dark' ? '#171e1c' : '#f7f8f5');
