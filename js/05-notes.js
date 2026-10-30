@@ -33,7 +33,8 @@ function openInspector() {
 }
 
 function selectNote(id, { focus = true } = {}) {
-  if (state.connectingFromId) { createConnection(id); return; }
+  if (state.connectingFromId) { createConnection(id);
+  return; }
   if (!getNote(id) || !canLeaveForm()) return;
   rememberFocus();
   state.selectedId = id;
@@ -102,7 +103,9 @@ function saveNote(event) {
     return;
   }
   const existing = getNote(state.editingId);
-  const values = { title, content: $('note-content').value.trim(), tags: parseTags($('note-tags').value) };
+  const content = $('note-content').value.trim();
+  const tags = parseTags($('note-tags').value);
+  const values = { title, content, tags };
   let note;
   if (existing) {
     Object.assign(existing, values, { updatedAt: new Date().toISOString() });
@@ -127,7 +130,8 @@ function cancelEdit() {
   state.formMode = null;
   state.editingId = null;
   if (!state.selectedId) closeInspector();
-  else { renderInspector(); $('edit-note').focus({ preventScroll: true }); }
+  else { renderInspector();
+  $('edit-note').focus({ preventScroll: true }); }
 }
 
 function deleteNote() {

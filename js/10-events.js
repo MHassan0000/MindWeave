@@ -15,7 +15,8 @@ function bindEvents() {
   on('note-form', 'submit', saveNote);
   $('note-form').noValidate = true;
   on('note-title', 'input', () => {
-    if ($('note-title').value.trim()) { $('title-error').hidden = true; $('note-title').removeAttribute('aria-invalid'); }
+    if ($('note-title').value.trim()) { $('title-error').hidden = true;
+  $('note-title').removeAttribute('aria-invalid'); }
   });
   on('cancel-edit', 'click', cancelEdit);
   on('inspector-close', 'click', closeInspector);
@@ -30,7 +31,8 @@ function bindEvents() {
   });
   on('connected-notes', 'click', (event) => {
     const unlink = event.target.closest('.unlink-note');
-    if (unlink) { unlinkNote(unlink.dataset.id); return; }
+    if (unlink) { unlinkNote(unlink.dataset.id);
+  return; }
     const open = event.target.closest('.connected-open'); if (open) selectNote(open.dataset.id);
   });
   on('search-input', 'input', (event) => {
@@ -38,13 +40,17 @@ function bindEvents() {
     renderSidebar(); renderFilters(); renderGraph(); renderList(); renderConnectionMode();
   });
   on('clear-search', 'click', () => {
-    state.query = ''; $('search-input').value = ''; render(); $('search-input').focus();
+    state.query = '';
+  $('search-input').value = '';
+  render();
+  $('search-input').focus();
   });
   on('tag-filters', 'click', (event) => {
     const button = event.target.closest('[data-tag]');
     if (button) {
       const key = button.dataset.tag;
-      state.tag = state.tag === key ? '' : key; render();
+      state.tag = state.tag === key ? '' : key;
+  render();
       [...$('tag-filters').children].find((item) => item.dataset.tag === key)?.focus({ preventScroll: true });
     }
   });
@@ -75,7 +81,8 @@ function bindEvents() {
     const typing = event.target.closest('input, textarea, [contenteditable="true"]');
     if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey &&
         !state.sidebarOpen && !(mobileQuery.matches && !$('inspector').hidden)) {
-      event.preventDefault(); $('search-input').focus();
+      event.preventDefault();
+  $('search-input').focus();
     }
     if (event.key === 'Escape') {
       if (state.connectingFromId) cancelConnection();

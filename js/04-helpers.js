@@ -65,13 +65,21 @@ function pairKey(a, b) {
 }
 
 function connectedIds(id) {
-  return state.connections.filter((edge) => edge.source === id || edge.target === id)
-    .map((edge) => edge.source === id ? edge.target : edge.source);
+  const ids = [];
+  for (const connection of state.connections) {
+    if (connection.source === id) ids.push(connection.target);
+    else if (connection.target === id) ids.push(connection.source);
+  }
+  return ids;
 }
 function matches(note) {
   const query = state.query.trim().toLowerCase();
-  return (!query || (note.title + ' ' + note.content).toLowerCase().includes(query)) &&
-    (!state.tag || note.tags.some((tag) => tag.toLowerCase() === state.tag.toLowerCase()));
+  const text = (note.title + ' ' + note.content).toLowerCase();
+  const searchMatches = text.includes(query);
+  const tagMatches = !state.tag || note.tags.some((tag) => {
+    return tag.toLowerCase() === state.tag.toLowerCase();
+  });
+  return searchMatches && tagMatches;
 }
 function matchingNotes() {
   return state.notes.filter(matches);
@@ -107,4 +115,21 @@ function parseTags(value) {
     if (tag && !duplicate) tags.push(tag);
   }
   return tags;
+}
+
+function escapeHTML(value) {
+  const text = document.createElement('span');
+  text.textContent = String(value);
+  return text.innerHTML.replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+function renderTags(tags) {
+  return tags.map((tag) => `<span class="tag"># ${escapeHTML(tag)}</span>`).join('');
+}
+
+function colorNotes(containerId) {
+  $(containerId).querySelectorAll('[data-id]').forEach((card) => {
+    const note = getNote(card.dataset.id);
+    if (note) colorElement(card, note);
+  });
 }

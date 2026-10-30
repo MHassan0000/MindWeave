@@ -596,3 +596,22 @@ css/03-workspace.css. Shared button corner rounding is in css/01-base.css.
 Mobile rules use just two breakpoints: 1000px for the sidebar drawer and
 700px for the full-screen note inspector. Static buttons use text labels
 instead of decorative icons; theme icons and SVG connection lines remain.
+
+CURRENT WORKSPACE
+
+Open index.html directly in your browser. Edit HTML in index.html.
+The app needs only index.html, css/, and js/. No build script is required.
+For headings search index.html for h1; for form fields search note-title,
+note-content, or note-tags. Save and refresh after HTML, CSS, or JS edits.
+The temporary pages/ folder and build script have been removed.
+
+HTML TEMPLATES IN JAVASCRIPT
+
+renderSidebar, renderGraph, and renderList now build HTML using template
+strings (backticks). ${expression} inserts a value into the template.
+Each loop adds one card to html. container.innerHTML = html displays them.
+Use escapeHTML(note.title) and escapeHTML(note.content) for user-entered
+values so typed HTML is displayed as text. This also escapes quotes for IDs
+used in attributes. Do not insert raw note text into HTML templates.
+renderTags creates tag markup; colorNotes applies each note's theme colors.
+Event listeners stay on parent containers, so rebuilt cards remain clickable.

@@ -1,8 +1,13 @@
 'use strict';
 
 function resetFilters(rerender = true) {
-  state.query = ''; state.tag = ''; $('search-input').value = '';
-  if (rerender) { render(); $('search-input').focus({ preventScroll: true }); }
+  state.query = '';
+  state.tag = '';
+  $('search-input').value = '';
+  if (rerender) {
+    render();
+    $('search-input').focus({ preventScroll: true });
+  }
 }
 
 function applyZoom() {
@@ -35,8 +40,11 @@ function resetView() {
   const viewport = $('graph-viewport');
   if (!viewport.clientWidth || !viewport.clientHeight) return;
   state.autoFit = true;
-  state.zoom = Math.max(0.65, Math.min(1, (viewport.clientWidth - 32) / state.worldWidth,
-    (viewport.clientHeight - GRAPH_TOP_INSET - GRAPH_BOTTOM_INSET) / state.worldHeight));
+  const availableWidth = viewport.clientWidth - 32;
+  const availableHeight = viewport.clientHeight - GRAPH_TOP_INSET - GRAPH_BOTTOM_INSET;
+  const widthScale = availableWidth / state.worldWidth;
+  const heightScale = availableHeight / state.worldHeight;
+  state.zoom = Math.max(0.65, Math.min(1, widthScale, heightScale));
   applyZoom();
   viewport.scrollLeft = Math.max(0, (state.worldWidth * state.zoom - viewport.clientWidth) / 2);
   viewport.scrollTop = 0;
@@ -75,9 +83,14 @@ function moveDrag(event) {
   state.autoFit = false;
   drag.moved = true;
   drag.card.classList.add('is-dragging');
-  drag.note.x = Math.max(20, Math.min(8000, drag.startX + (dx + viewport.scrollLeft - drag.scrollLeft) / state.zoom));
-  drag.note.y = Math.max(20, Math.min(8000, drag.startY + (dy + viewport.scrollTop - drag.scrollTop) / state.zoom));
-  drag.card.style.left = drag.note.x + 'px'; drag.card.style.top = drag.note.y + 'px';
+  const scrollX = viewport.scrollLeft - drag.scrollLeft;
+  const scrollY = viewport.scrollTop - drag.scrollTop;
+  const nextX = drag.startX + (dx + scrollX) / state.zoom;
+  const nextY = drag.startY + (dy + scrollY) / state.zoom;
+  drag.note.x = Math.max(20, Math.min(8000, nextX));
+  drag.note.y = Math.max(20, Math.min(8000, nextY));
+  drag.card.style.left = drag.note.x + 'px';
+  drag.card.style.top = drag.note.y + 'px';
   renderLines();
 }
 
@@ -88,9 +101,12 @@ function endDrag(event, cancelled = false) {
   if (drag.card.hasPointerCapture(event.pointerId)) drag.card.releasePointerCapture(event.pointerId);
   drag.card.classList.remove('is-dragging');
   if (cancelled) {
-    drag.note.x = drag.startX; drag.note.y = drag.startY;
-    drag.card.style.left = drag.startX + 'px'; drag.card.style.top = drag.startY + 'px';
-    renderLines(); return;
+    drag.note.x = drag.startX;
+  drag.note.y = drag.startY;
+    drag.card.style.left = drag.startX + 'px';
+  drag.card.style.top = drag.startY + 'px';
+    renderLines();
+  return;
   }
   if (drag.moved) {
     updateWorldSize();

@@ -23,23 +23,26 @@ function renderCounts() {
 }
 
 function renderSidebar() {
-  const fragment = document.createDocumentFragment();
-  matchingNotes().forEach((note) => {
-    const button = element('button', 'sidebar-note' + (state.selectedId === note.id ? ' is-selected' : ''));
-    button.type = 'button';
-    button.dataset.id = note.id;
-    button.setAttribute('aria-pressed', String(state.selectedId === note.id));
-    colorElement(button, note);
-    button.append(element('span', 'note-dot'), element('span', 'sidebar-note-title', note.title));
-    fragment.append(button);
-  });
-  if (!matchingNotes().length)
-    fragment.append(element(
-      'p',
-      'sidebar-empty',
-      state.notes.length ? 'No matching notes' : 'Your first idea starts here.'
-    ));
-  $('sidebar-notes').replaceChildren(fragment);
+  const notes = matchingNotes();
+  let html = '';
+
+  for (const note of notes) {
+    const selected = state.selectedId === note.id;
+    html += `
+      <button type="button" class="sidebar-note ${selected ? 'is-selected' : ''}"
+              data-id="${escapeHTML(note.id)}" aria-pressed="${selected}">
+        <span class="note-dot"></span>
+        <span class="sidebar-note-title">${escapeHTML(note.title)}</span>
+      </button>`;
+  }
+
+  if (notes.length === 0) {
+    const message = state.notes.length ? 'No matching notes' : 'Your first idea starts here.';
+    html = `<p class="sidebar-empty">${message}</p>`;
+  }
+
+  $('sidebar-notes').innerHTML = html;
+  colorNotes('sidebar-notes');
 }
 
 function renderFilters() {
@@ -70,30 +73,35 @@ function renderFilters() {
 }
 
 function renderGraph() {
-  const fragment = document.createDocumentFragment();
-  state.notes.forEach((note) => {
+  let html = '';
+
+  for (const note of state.notes) {
     const selected = state.selectedId === note.id;
-    const match = matches(note);
-    const card = element('button', 'graph-node' + (selected ? ' is-selected' : '') +
-      (hasFilters() ? (match ? ' is-match' : ' is-dimmed') : ''));
-    card.type = 'button'; card.dataset.id = note.id;
-    card.style.left = note.x + 'px'; card.style.top = note.y + 'px';
-    card.setAttribute('aria-pressed', String(selected));
-    card.setAttribute('aria-label', note.title + ', ' + connectedIds(note.id).length + ' connections. Open note details.');
-    colorElement(card, note);
-    const top = element('span', 'node-top');
-    const symbol = element('span', 'node-icon'); symbol.append(icon(note.id === 'fundamentals' ? 'code' : 'note'));
-    top.append(symbol, element('span', 'node-type', notePalette(note).label));
-    const bottom = element('span', 'node-bottom');
-    bottom.append(element('span', 'tag', note.tags[0] ? '# ' + note.tags[0] : 'untagged'));
-    const connectionCount = element('span', 'node-connections');
-    connectionCount.append(icon('link'), document.createTextNode(connectedIds(note.id).length));
-    bottom.append(connectionCount);
-    card.append(top, element('span', 'node-title', note.title),
-      element('span', 'node-preview', note.content || 'A new idea, ready to grow.'), bottom);
-    fragment.append(card);
-  });
-  $('graph-nodes').replaceChildren(fragment);
+    const dimmed = hasFilters() && !matches(note);
+    const count = connectedIds(note.id).length;
+    const tag = note.tags[0] ? '# ' + note.tags[0] : 'untagged';
+    const symbol = note.id === 'fundamentals' ? 'code' : 'note';
+
+    html += `
+      <button type="button" class="graph-node ${selected ? 'is-selected' : ''} ${dimmed ? 'is-dimmed' : ''}"
+              data-id="${escapeHTML(note.id)}" aria-pressed="${selected}"
+              aria-label="${escapeHTML(note.title)}, ${count} connections. Open note details."
+              style="left: ${Number(note.x)}px; top: ${Number(note.y)}px;">
+        <span class="node-top">
+          <span class="node-icon">${icon(symbol).outerHTML}</span>
+          <span class="node-type">${escapeHTML(notePalette(note).label)}</span>
+        </span>
+        <span class="node-title">${escapeHTML(note.title)}</span>
+        <span class="node-preview">${escapeHTML(note.content || 'A new idea, ready to grow.')}</span>
+        <span class="node-bottom">
+          <span class="tag">${escapeHTML(tag)}</span>
+          <span class="node-connections">${icon('link').outerHTML} ${count}</span>
+        </span>
+      </button>`;
+  }
+
+  $('graph-nodes').innerHTML = html;
+  colorNotes('graph-nodes');
   updateWorldSize();
   renderLines();
   renderEmptyView('graph', 'Make room for your first idea',
@@ -115,7 +123,8 @@ function renderLines() {
   const fragment = document.createDocumentFragment();
   const cards = new Map([...$('graph-nodes').children].map((card) => [card.dataset.id, card]));
   state.connections.forEach((edge) => {
-    const a = getNote(edge.source); const b = getNote(edge.target);
+    const a = getNote(edge.source);
+  const b = getNote(edge.target);
     if (!a || !b) return;
     const startCard = cards.get(a.id);
     const endCard = cards.get(b.id);
@@ -138,26 +147,29 @@ function renderLines() {
 }
 
 function renderList() {
-  const fragment = document.createDocumentFragment();
-  matchingNotes().forEach((note) => {
-    const card = element('article', 'note-list-card' + (note.id === state.selectedId ? ' is-selected' : ''));
-    colorElement(card, note);
-    const button = element('button', 'list-note-main'); button.type = 'button'; button.dataset.id = note.id;
-    const symbol = element('span', 'list-note-icon'); symbol.append(icon('note'));
-    const copy = element('span', 'list-note-copy');
-    const tags = element('span', 'list-note-tags');
-    note.tags.forEach((tag) => tags.append(element('span', 'tag', '# ' + tag)));
-    copy.append(
-      element('span', 'list-note-title', note.title),
-      element('span', 'list-note-preview', note.content || 'A new idea, ready to grow.'),
-      tags
-    );
+  let html = '';
+
+  for (const note of matchingNotes()) {
+    const selected = note.id === state.selectedId;
     const count = connectedIds(note.id).length;
-    const meta = element('span', 'list-note-meta', count + (count === 1 ? ' connection' : ' connections'));
-    button.append(symbol, copy, meta, icon('arrow'));
-    card.append(button); fragment.append(card);
-  });
-  $('list-notes').replaceChildren(fragment);
+
+    html += `
+      <article class="note-list-card ${selected ? 'is-selected' : ''}" data-id="${escapeHTML(note.id)}">
+        <button type="button" class="list-note-main" data-id="${escapeHTML(note.id)}">
+          <span class="list-note-icon">${icon('note').outerHTML}</span>
+          <span class="list-note-copy">
+            <span class="list-note-title">${escapeHTML(note.title)}</span>
+            <span class="list-note-preview">${escapeHTML(note.content || 'A new idea, ready to grow.')}</span>
+            <span class="list-note-tags">${renderTags(note.tags)}</span>
+          </span>
+          <span class="list-note-meta">${count} ${count === 1 ? 'connection' : 'connections'}</span>
+          ${icon('arrow').outerHTML}
+        </button>
+      </article>`;
+  }
+
+  $('list-notes').innerHTML = html;
+  colorNotes('list-notes');
   renderEmptyView('list', 'Your knowledge space starts here',
     'Create your first note and give your ideas a place to grow.');
 }
@@ -175,10 +187,9 @@ function renderInspector() {
   $('detail-category').textContent = notePalette(note).label;
   $('detail-note-title').textContent = note.title;
   $('detail-content').textContent = note.content || 'No content yet. Edit this note to add your thoughts.';
-  const tags = document.createDocumentFragment();
-  note.tags.forEach((tag) => tags.append(element('span', 'tag', '# ' + tag)));
-  if (!note.tags.length) tags.append(element('span', 'no-tags', 'No tags yet'));
-  $('detail-tags').replaceChildren(tags);
+  $('detail-tags').innerHTML = note.tags.length
+    ? renderTags(note.tags)
+    : '<span class="no-tags">No tags yet</span>';
   const ids = connectedIds(note.id);
   $('connected-count').textContent = ids.length;
   const connections = document.createDocumentFragment();

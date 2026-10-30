@@ -42,8 +42,10 @@ function syncThemeButton() {
   const dark = document.documentElement.dataset.theme === 'dark';
   const button = $('theme-toggle');
   button.setAttribute('aria-pressed', String(dark));
-  button.setAttribute('aria-label', 'Switch to ' + (dark ? 'light' : 'dark') + ' mode');
-  button.title = button.getAttribute('aria-label');
+  const nextTheme = dark ? 'light' : 'dark';
+  const label = 'Switch to ' + nextTheme + ' mode';
+  button.setAttribute('aria-label', label);
+  button.title = label;
   $('theme-toggle-icon').querySelector('use').setAttribute('href', dark ? '#icon-sun' : '#icon-moon');
 }
 

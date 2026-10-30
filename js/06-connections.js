@@ -28,8 +28,15 @@ function cancelConnection(announce = true) {
 function createConnection(targetId) {
   const sourceId = state.connectingFromId;
   if (!getNote(sourceId) || !getNote(targetId)) return;
-  if (sourceId === targetId) { toast('Choose a different note to connect'); return; }
-  if (state.connections.some((edge) => pairKey(edge.source, edge.target) === pairKey(sourceId, targetId))) {
+  if (sourceId === targetId) {
+    toast('Choose a different note to connect');
+    return;
+  }
+  const newPair = pairKey(sourceId, targetId);
+  const alreadyConnected = state.connections.some((connection) => {
+    return pairKey(connection.source, connection.target) === newPair;
+  });
+  if (alreadyConnected) {
     toast('These notes are already connected');
     return;
   }
