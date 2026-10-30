@@ -96,13 +96,8 @@ function renderGraph() {
   $('graph-nodes').replaceChildren(fragment);
   updateWorldSize();
   renderLines();
-  const empty = !matchingNotes().length;
-  $('graph-empty').hidden = !empty;
-  $('graph-empty-title').textContent = state.notes.length ? 'No ideas found' : 'Make room for your first idea';
-  $('graph-empty-text').textContent = state.notes.length
-    ? 'Try a different search or clear your filters to see your notes.'
-    : 'Capture a thought, add a tag, and start connecting what you learn.';
-  $('graph-empty-action').textContent = state.notes.length ? 'Clear search & filters' : 'Create your first note';
+  renderEmptyView('graph', 'Make room for your first idea',
+    'Capture a thought, add a tag, and start connecting what you learn.');
 }
 
 function updateWorldSize() {
@@ -122,22 +117,15 @@ function renderLines() {
   state.connections.forEach((edge) => {
     const a = getNote(edge.source); const b = getNote(edge.target);
     if (!a || !b) return;
-    const aw = cards.get(a.id)?.offsetWidth || NODE_WIDTH;
-    const ah = cards.get(a.id)?.offsetHeight || NODE_HEIGHT;
-    const bw = cards.get(b.id)?.offsetWidth || NODE_WIDTH;
-    const bh = cards.get(b.id)?.offsetHeight || NODE_HEIGHT;
-    const ac = { x: a.x + aw / 2, y: a.y + ah / 2 };
-    const bc = { x: b.x + bw / 2, y: b.y + bh / 2 };
-    const dx = bc.x - ac.x; const dy = bc.y - ac.y;
-    const horizontal = Math.abs(dx) / ((aw + bw) / 2) >= Math.abs(dy) / ((ah + bh) / 2);
-    const direction = horizontal ? (dx >= 0 ? 1 : -1) : (dy >= 0 ? 1 : -1);
-    const start = horizontal ? { x: ac.x + direction * aw / 2, y: ac.y } : { x: ac.x, y: ac.y + direction * ah / 2 };
-    const end = horizontal ? { x: bc.x - direction * bw / 2, y: bc.y } : { x: bc.x, y: bc.y - direction * bh / 2 };
-    const bend = Math.max(34, (horizontal ? Math.abs(end.x - start.x) : Math.abs(end.y - start.y)) * 0.5);
+    const startCard = cards.get(a.id);
+    const endCard = cards.get(b.id);
+    const startX = a.x + (startCard?.offsetWidth || NODE_WIDTH) / 2;
+    const startY = a.y + (startCard?.offsetHeight || NODE_HEIGHT) / 2;
+    const endX = b.x + (endCard?.offsetWidth || NODE_WIDTH) / 2;
+    const endY = b.y + (endCard?.offsetHeight || NODE_HEIGHT) / 2;
+    const middleX = (startX + endX) / 2;
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', horizontal
-      ? `M ${start.x} ${start.y} C ${start.x + direction * bend} ${start.y}, ${end.x - direction * bend} ${end.y}, ${end.x} ${end.y}`
-      : `M ${start.x} ${start.y} C ${start.x} ${start.y + direction * bend}, ${end.x} ${end.y - direction * bend}, ${end.x} ${end.y}`);
+    path.setAttribute('d', `M ${startX} ${startY} C ${middleX} ${startY}, ${middleX} ${endY}, ${endX} ${endY}`);
     const active = state.selectedId === a.id || state.selectedId === b.id;
     path.setAttribute(
       'class',
@@ -170,12 +158,8 @@ function renderList() {
     card.append(button); fragment.append(card);
   });
   $('list-notes').replaceChildren(fragment);
-  $('list-empty').hidden = Boolean(matchingNotes().length);
-  $('list-empty-title').textContent = state.notes.length ? 'No ideas found' : 'Your knowledge space starts here';
-  $('list-empty-text').textContent = state.notes.length
-    ? 'Try another search or clear your filters.'
-    : 'Create your first note and give your ideas a place to grow.';
-  $('list-empty-action').textContent = state.notes.length ? 'Clear search & filters' : 'Create your first note';
+  renderEmptyView('list', 'Your knowledge space starts here',
+    'Create your first note and give your ideas a place to grow.');
 }
 
 function renderInspector() {
@@ -245,3 +229,13 @@ function renderView() {
   $('list-view-btn').setAttribute('aria-pressed', String(!graph));
 }
 
+
+function renderEmptyView(view, title, message) {
+  const hasNotes = state.notes.length > 0;
+  $(view + '-empty').hidden = matchingNotes().length > 0;
+  $(view + '-empty-title').textContent = hasNotes ? 'No ideas found' : title;
+  $(view + '-empty-text').textContent = hasNotes
+    ? 'Try another search or clear your filters.' : message;
+  $(view + '-empty-action').textContent = hasNotes
+    ? 'Clear search & filters' : 'Create your first note';
+}

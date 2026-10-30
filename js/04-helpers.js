@@ -100,11 +100,11 @@ function toast(message, error = false) {
 }
 
 function parseTags(value) {
-  const seen = new Set();
-  return value.split(',').map((tag) => tag.trim().replace(/^#+/, '')).filter((tag) => {
-    if (!tag || seen.has(tag.toLowerCase())) return false;
-    seen.add(tag.toLowerCase());
-    return true;
-  });
+  const tags = [];
+  for (const item of value.split(',')) {
+    const tag = item.trim().replace(/^#+/, '');
+    const duplicate = tags.some((saved) => saved.toLowerCase() === tag.toLowerCase());
+    if (tag && !duplicate) tags.push(tag);
+  }
+  return tags;
 }
-
