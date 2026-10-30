@@ -4,26 +4,44 @@ This guide explains how the code works and shows small changes that an examiner
 might ask you to make. The examples are intentionally simple.
 
 
-1. THE THREE FILES
+1. PROJECT FILES AND HOW TO FIND CODE
 
-index.html
-Creates the structure of the page: sidebar, toolbar, graph, list, note details,
-and the note form.
+HTML = structure, CSS = appearance, JavaScript = behavior.
+Open index.html in your browser. Keep the css and js folders beside it.
+No npm command, framework, or server is required for this version.
 
-style.css
-Controls the appearance: colors, sizes, spacing, layout, dark mode, and mobile
-screen rules.
+CSS FILES
+css/01-base.css: Shared colors, dark theme, variables, and basic styles.
+css/02-sidebar.css: Sidebar, search box, tags, and sidebar note cards.
+css/03-workspace.css: Main heading, toolbar, graph cards, and graph controls.
+css/04-list.css: List view layout and cards.
+css/05-inspector.css: Note details panel and create/edit form.
+css/06-responsive.css: Rules that adapt the layout to screen sizes.
 
-script.js
-Controls behavior: creating notes, editing, deleting, searching, connecting,
-switching views, changing theme, and saving data in localStorage.
+JAVASCRIPT FILES
+js/01-state.js: Constants, screen queries, and the shared state object.
+js/02-theme.js: applyTheme, toggleTheme, and saved theme preference.
+js/03-storage.js: storage.load, storage.save, demonstrationWorkspace.
+js/04-helpers.js: getNote, matches, parseTags, persist, toast, colors, icons.
+js/05-notes.js: beginNoteForm, saveNote, deleteNote, inspector and focus.
+js/06-connections.js: Create, cancel, and remove note connections.
+js/07-render.js: Draw sidebar, graph, lines, list, filters, and inspector.
+js/08-graph-controls.js: Zoom, fit, dragging, and resetFilters.
+js/09-sidebar.js: Mobile sidebar drawer and keyboard focus handling.
+js/10-events.js: bindEvents connects user actions to functions.
+js/11-startup.js: initialize loads data and starts the application.
 
-A simple way to explain their relationship is:
+The numbers help you find files and understand the loading order.
+index.html explicitly lists every stylesheet and script in that order.
+Scripts use defer: the browser reads the HTML before executing them, in order.
+These are classic scripts sharing variables and functions, not ES modules.
+For example, saveNote can use state even though state is in another file.
+Keep the loading order: state first and startup last. Later CSS rules can
+ override earlier ones, so responsive CSS is loaded last.
 
-HTML = structure
-CSS = appearance
-JavaScript = behavior
-
+STUDY ORDER
+Read the quick VIVA_GUIDE.txt first. Then study state, saveNote, render,
+persist, and bindEvents. Use the practice tasks below to make small changes.
 
 2. HTML BASICS IN THIS PROJECT
 
@@ -117,7 +135,9 @@ The title input contains:
 Changing it to maxlength="60" limits input to 60 characters.
 
 Explanation: This is built-in HTML validation. JavaScript does not need to count
-the characters manually.
+the characters manually for normal typing. The app also uses JavaScript
+for empty-title validation; bindEvents sets noValidate so custom error
+messages control form submission. maxlength is not a security boundary.
 
 
 TASK D: Add a simple line of text
@@ -153,7 +173,7 @@ Common selectors:
 
 CSS variables
 
-The colors near the top of style.css are variables:
+The colors near the top of css/01-base.css are variables:
 
   :root {
     --accent: #326e5d;
@@ -165,7 +185,7 @@ They are used like this:
   background: var(--accent);
 
 Changing one variable updates every rule that uses it. Dark mode has another set
-under :root[data-theme="dark"].
+under :root[data-theme="dark"] in the same file.
 
 Box model
 
@@ -192,6 +212,10 @@ This means the rule is used when the screen is 700 pixels wide or smaller.
 
 
 5. SIMPLE CSS CHANGES TO PRACTICE
+
+File locations: A and D use css/01-base.css; B and C use
+css/03-workspace.css; E uses css/01-base.css. Screen-size overrides
+are in css/06-responsive.css and can override your desktop changes.
 
 TASK A: Change the main green color
 
@@ -236,7 +260,7 @@ Explanation: A larger border-radius makes corners more rounded.
 
 TASK D: Make the sidebar wider
 
-At the top of style.css, change:
+At the top of css/01-base.css, change:
 
   --sidebar-width: 232px;
 
@@ -342,6 +366,10 @@ READ INPUT -> UPDATE STATE -> RENDER -> SAVE
 
 8. SIMPLE JAVASCRIPT CHANGES TO PRACTICE
 
+File locations: A uses js/01-state.js; B uses js/05-notes.js;
+C uses js/04-helpers.js; D uses js/10-events.js; E uses
+js/08-graph-controls.js.
+
 TASK A: Start in List view on every screen
 
 Find this property in the state object:
@@ -411,24 +439,26 @@ In zoomTo, the value is limited with:
 up to 200 percent. The zoom-in disabled check should also change from 1.5 to 2.
 
 
-9. A SMALL THREE-FILE PRACTICE TASK
+9. HOW HTML, CSS, AND JAVASCRIPT WORK TOGETHER
 
 Question: Add a button that clears the search box.
 
 This project already has one, but it is a useful example of how the files work
 together.
 
-HTML creates it:
+The following is a simplified teaching example. The actual button also
+contains an SVG icon and accessibility attributes. Keep those when editing.
+HTML creates it in index.html:
 
   <button id="clear-search">Clear</button>
 
-CSS styles it:
+CSS can style it in css/02-sidebar.css:
 
   #clear-search {
     color: var(--muted);
   }
 
-JavaScript gives it behavior:
+JavaScript gives it behavior in js/10-events.js:
 
   $('clear-search').addEventListener('click', () => {
     state.query = '';
@@ -481,6 +511,7 @@ have their contents updated.
 When asked to make a change:
 
 1. Repeat the requested change in your own words.
+   Keep a copy or use Git so you can undo practice changes.
 2. Identify the correct file: structure, appearance, or behavior.
 3. Find the element by its text, id, class, or function name.
 4. Make one small change.
