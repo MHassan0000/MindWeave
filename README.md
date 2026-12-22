@@ -59,4 +59,4 @@ The function initializes Express on first request, shares its initialization pro
 
 Use `GET /api/live` for process checks and `GET /api/ready` for database checks. Enable managed database backups and test restoration in an isolated database. Before enabling public traffic, verify a real email round trip, session cookies behind the deployed proxy, cross-device persistence, and restore/rollback using the deployment's credentials. Keep the prior service build available for rollback.
 
-The [original semester migration plan](docs/archive/full-stack-plan.md) is archived for reference.
+See the [feature roadmap](docs/roadmap.md) for the next releases and their acceptance checks. The [original semester migration plan](docs/archive/full-stack-plan.md) is archived for reference.
