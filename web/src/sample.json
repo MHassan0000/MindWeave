@@ -1,0 +1,128 @@
+{
+  "notes": [
+    {
+      "id": "fundamentals",
+      "title": "JavaScript Fundamentals",
+      "content": "The building blocks of JavaScript: variables, data types, operators, and functions.\n\nUse const by default and let when a value needs to change. Practice breaking a problem into small functions, each with one clear job.\n\nA strong foundation makes every new concept easier to connect.",
+      "tags": [
+        "javascript",
+        "basics"
+      ],
+      "x": 398,
+      "y": 244,
+      "createdAt": "2026-12-20T01:34:59.079Z"
+    },
+    {
+      "id": "dom",
+      "title": "DOM Manipulation",
+      "content": "The DOM represents a web page as a tree of objects. Select elements with querySelector, update their textContent, and use classList to change how they look.\n\nCreate elements with document.createElement and append them to the page. Keep user-provided content safe by rendering it as text.",
+      "tags": [
+        "dom",
+        "javascript"
+      ],
+      "x": 86,
+      "y": 72,
+      "createdAt": "2026-12-20T01:34:59.079Z"
+    },
+    {
+      "id": "events",
+      "title": "Events",
+      "content": "Events turn a static page into an interactive experience. Use addEventListener to respond to clicks, keyboard input, and form submissions.\n\nThe event object tells you what happened. Event delegation lets a parent handle events from many children, including elements created later.",
+      "tags": [
+        "events",
+        "dom"
+      ],
+      "x": 708,
+      "y": 76,
+      "createdAt": "2026-12-20T01:34:59.079Z"
+    },
+    {
+      "id": "async",
+      "title": "Asynchronous JavaScript",
+      "content": "Some tasks take time: requesting data, reading files, or waiting for a timer. Asynchronous code lets the rest of the page keep responding while those tasks finish.\n\nThe event loop coordinates when callbacks run. Use async and await to make promise-based code easier to read.",
+      "tags": [
+        "async",
+        "javascript"
+      ],
+      "x": 726,
+      "y": 341,
+      "createdAt": "2026-12-20T01:34:59.079Z"
+    },
+    {
+      "id": "promises",
+      "title": "Promises",
+      "content": "A promise represents a value that may become available later. It can be pending, fulfilled, or rejected.\n\nChain .then() for successful results and .catch() for errors, or use await inside an async function. Promise.all is useful when independent requests can run together.",
+      "tags": [
+        "async",
+        "patterns"
+      ],
+      "x": 449,
+      "y": 545,
+      "createdAt": "2026-12-20T01:34:59.079Z"
+    },
+    {
+      "id": "fetch",
+      "title": "Fetch API",
+      "content": "Use fetch() to request data from a server. It returns a promise containing a Response.\n\nCheck response.ok before reading response.json(). Handle network failures and HTTP errors so the interface can give useful feedback.\n\nTry fetching a small JSON file and displaying the results in the DOM.",
+      "tags": [
+        "api",
+        "async"
+      ],
+      "x": 118,
+      "y": 532,
+      "createdAt": "2026-12-20T01:34:59.079Z"
+    },
+    {
+      "id": "json",
+      "title": "JSON",
+      "content": "JSON represents objects, arrays, and primitive values in a portable text format. Use response.json() to read the data returned by a web API.",
+      "tags": [
+        "api",
+        "data"
+      ],
+      "x": 70,
+      "y": 298,
+      "createdAt": "2026-12-20T01:34:59.079Z"
+    }
+  ],
+  "connections": [
+    {
+      "source": "fundamentals",
+      "target": "dom"
+    },
+    {
+      "source": "fundamentals",
+      "target": "events"
+    },
+    {
+      "source": "fundamentals",
+      "target": "async"
+    },
+    {
+      "source": "fundamentals",
+      "target": "json"
+    },
+    {
+      "source": "dom",
+      "target": "events"
+    },
+    {
+      "source": "dom",
+      "target": "json"
+    },
+    {
+      "source": "async",
+      "target": "promises"
+    },
+    {
+      "source": "promises",
+      "target": "fetch"
+    },
+    {
+      "source": "fetch",
+      "target": "json"
+    }
+  ],
+  "name": "JavaScript foundations",
+  "version": 1
+}
