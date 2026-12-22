@@ -21,6 +21,14 @@ Use Map to drag notes, zoom and fit the canvas. List is the default on phones. S
 
 ## Data and server
 
+The library searches titles, text and tags across the signed-in student's workspaces. Search results open a note directly. Undo and Redo keep the last 20 saved edits in the current editor session, including deleted notes and their connections. Use Ctrl/Cmd+Z to undo and Ctrl/Cmd+Shift+Z to redo.
+
+Use **Review this topic** in note details to study a note and its neighbors. **Study review** in the toolbar resumes the workspace's current queue on any signed-in device. **Share revision sheet** previews and publishes a read-only edition for 1–30 days. Anyone with its link can read that edition until expiry or revocation. Republish to update it.
+
+Dragging and keyboard moves use `PATCH /api/v1/workspaces/:id` with the current revision and changed note coordinates. The server validates the resulting map and atomically advances the revision, including when multiple selected notes move together.
+
+Search uses `GET /api/v1/workspaces/search?q=…&offset=…`. A workspace's `/study/review` resource stores progress in MongoDB and accepts answers at `/study/review/answer`. The owner manages the `/study/publication` resource. A signed-out reader receives only published note and connection data at `GET /api/v1/sheets/:token`. See the [release guide](docs/release.md) for the preview, benchmark, restore and rollback procedures.
+
 Each bounded workspace is one MongoDB document. Its map and edges update atomically using the owner ID and expected revision as the write filter. A conflicting save returns 409. Every mutation validates its payload. A workspace supports 500 notes, 2,000 links and a 3.5 MiB serialized map. The size budget leaves room in a Vercel Function request and response. Sessions, throttling counters and users have separate collections. Cookie sessions are shared through MongoDB. Email tokens expire, are consumed once and are stored as digests. Password resets invalidate existing sessions.
 
 The API is rooted at `/api/v1`. Account routes cover registration, verification, resend, login, logout, profile and recovery. Workspace routes are `GET/POST /workspaces`, `POST /workspaces/import`, and `GET/PUT/DELETE /workspaces/:id`. PUT expects the complete portable map plus its current revision. DELETE expects its current revision. Browser writes require the configured Origin and the session CSRF token from `GET /auth/csrf`.

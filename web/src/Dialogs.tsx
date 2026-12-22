@@ -21,6 +21,7 @@ import {
   type MapData,
   type Summary,
 } from "./data";
+import { LibrarySearch } from "./LibrarySearch";
 
 export function Dialog({
   title,
@@ -239,11 +240,11 @@ export function Auth({
 
 export function Library({
   user,
-
+  initialQuery,
   open,
 }: {
   user: User;
-
+  initialQuery: string;
   open: (m: MapData) => void;
 }) {
   const [rows, setRows] = useState<Summary[]>([]),
@@ -293,6 +294,7 @@ export function Library({
         </div>
         <FolderOpen />
       </header>
+      <LibrarySearch initialQuery={initialQuery} />
       <fieldset disabled={busy}>
         <div className="libraryRows">
           {rows.map((r) => (

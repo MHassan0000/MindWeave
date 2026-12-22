@@ -1,5 +1,7 @@
 # MindWeave roadmap
 
+All four milestones are implemented. The release checks below describe the acceptance criteria. The preview deployment and class pilot are the remaining field checks. See the [release guide](release.md) for repeatable verification.
+
 The next semester demo should follow one student from lecture to exam. They rearrange a course map, recover a mistaken edit, find a concept from another course and use its connections to test what they remember. Build that journey in independently releasable steps.
 
 ## Release sequence

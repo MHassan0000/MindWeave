@@ -82,7 +82,7 @@ export async function api<T>(
       code: data.code,
     });
   }
-  if (data.csrf) csrf = data.csrf;
+  if (data?.csrf) csrf = data.csrf;
   if (path === "/auth/logout") csrf = "";
   return data;
 }

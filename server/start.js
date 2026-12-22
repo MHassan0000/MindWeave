@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { createMailer } from "./mail.js";
-import { User, Workspace, Throttle } from "./models.js";
+import { User, Workspace, Throttle, Publication, Review } from "./models.js";
 export async function initialize(env, localSend) {
   const secure = env.NODE_ENV === "production";
   for (const key of ["MONGODB_URI", "SESSION_SECRET", "APP_ORIGIN"]) {
@@ -26,7 +26,11 @@ export async function initialize(env, localSend) {
     maxPoolSize: 8,
     maxIdleTimeMS: 60000,
   });
-  await Promise.all([User.init(), Workspace.init(), Throttle.init()]);
+  await Promise.all(
+    [User, Workspace, Throttle, Publication, Review].map((model) =>
+      model.init(),
+    ),
+  );
   return createApp({
     origin: origin.origin,
     secret: env.SESSION_SECRET,

@@ -10,6 +10,7 @@ import vercelHandler from "../api/entry.js";
 import { User, Workspace, Throttle } from "../server/models.js";
 import { mapSchema } from "../shared/map.js";
 import { readFile } from "node:fs/promises";
+import { studyChecks, measureLibrary } from "./study-checks.js";
 const sample = JSON.parse(
   await readFile(new URL("../web/src/sample.json", import.meta.url)),
 );
@@ -264,6 +265,28 @@ test(
     const shared = (await second.get(route).expect(200)).body;
     assert.equal(shared.revision, 1);
     assert.equal(shared.notes.length, 7);
+    // Restore a portable backup into a separate owner's empty library.
+    const backup = mapSchema.parse(shared);
+    const recovered = await b.write("post", "/workspaces/import", backup);
+    assert.equal(recovered.status, 200);
+    assert.notEqual(recovered.body.id, shared.id);
+    assert.deepEqual(mapSchema.parse(recovered.body), backup);
+    assert.equal(
+      (
+        await b.write("delete", "/workspaces/" + recovered.body.id, {
+          revision: recovered.body.revision,
+        })
+      ).status,
+      204,
+    );
+    await studyChecks({
+      owner: a,
+      other: b,
+      device: second,
+      guest: client(),
+      sample,
+    });
+    await measureLibrary(a, pending._id);
     assert.equal(
       (await a.write("post", "/auth/forgot-password", { email })).status,
       200,

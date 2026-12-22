@@ -20,7 +20,13 @@ import {
   X,
   Cloud,
   PanelLeft,
+  Undo2,
+  Redo2,
+  Share2,
+  BookOpenCheck,
 } from "lucide-react";
+import { ShareDialog } from "./Sheets";
+import { ReviewDialog } from "./ReviewDialog";
 import Graph, { NoteIcon, tone } from "./Graph";
 import { Dialog, ExportDraft } from "./Dialogs";
 import { Inspector, NoteForm } from "./Inspector";
@@ -39,16 +45,19 @@ export function Workspace({
   user,
   library,
   signOut,
+  selected,
+  select,
 }: {
   map: MapData;
   setMap: (map: MapData) => void;
   user: User;
   library: () => void;
   signOut: () => Promise<void>;
+  selected: string | null;
+  select: (id: string | null) => void;
 }) {
   const [panel, setPanel] = useState("");
-  const [selected, select] = useState<string | null>(null),
-    [editing, edit] = useState<Note | null>(null),
+  const [editing, edit] = useState<Note | null>(null),
     [query, search] = useState(""),
     [tag, setTag] = useState(""),
     [view, setView] = useState(innerWidth <= 700 ? "list" : "graph"),
@@ -58,6 +67,8 @@ export function Workspace({
     [failed, setFailed] = useState<{
       draft: MapData;
       canRetry: boolean;
+      action: HistoryAction;
+      positions?: PositionChange[];
     } | null>(null),
     [layoutDraft, setLayoutDraft] = useState<MapData | null>(null),
     [rename, setRename] = useState("");
@@ -66,6 +77,25 @@ export function Workspace({
     searchBox = useRef<HTMLInputElement>(null),
     backFocus = useRef<HTMLElement | null>(null);
   const map = layoutDraft ?? savedMap;
+  const blocked = busy || !!failed;
+  type HistoryAction = "edit" | "undo" | "redo";
+  type PositionChange = Pick<Note, "id" | "x" | "y">;
+  const history = useRef<{ past: MapData[]; future: MapData[] }>({
+    past: [],
+    future: [],
+  });
+  const [focusNode, setFocusNode] = useState(selected);
+  const previousSelection = useRef(selected);
+  useEffect(() => {
+    if (selected !== previousSelection.current) setFocusNode(selected);
+    previousSelection.current = selected;
+  }, [selected]);
+  function travel(action: "undo" | "redo") {
+    const stack =
+      action === "undo" ? history.current.past : history.current.future;
+    const next = stack.at(-1);
+    if (next && !failed && !lock.current) void save(next, action);
+  }
   const note = map.notes.find((n) => n.id === selected);
   const railRef = useDrawer<HTMLElement>(
     rail,
@@ -78,6 +108,20 @@ export function Workspace({
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (panel || editing) return;
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey &&
+        !(e.target as Element).closest(
+          "input,textarea,select,[contenteditable=true]",
+        )
+      ) {
+        const key = e.key.toLowerCase();
+        if (key === "z" || key === "y") {
+          e.preventDefault();
+          travel(key === "y" || e.shiftKey ? "redo" : "undo");
+          return;
+        }
+      }
       if (
         e.key === "/" &&
         !(selected && innerWidth <= 700) &&
@@ -95,7 +139,7 @@ export function Workspace({
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [panel, editing, selected]);
+  });
   useEffect(() => {
     if (!editing && !failed && !busy) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -105,25 +149,53 @@ export function Workspace({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [editing, failed, busy]);
-  async function save(next: MapData) {
+  async function save(
+    next: MapData,
+    action: HistoryAction = "edit",
+    positions?: PositionChange[],
+  ) {
     if (lock.current) return false;
     lock.current = true;
     setBusy(true);
     setError("");
     try {
-      const clean = parseMap(JSON.stringify(next));
-      const result = await api<MapData>("/workspaces/" + savedMap.id, "PUT", {
-        ...clean,
-        revision: savedMap.revision,
-      });
+      const path = "/workspaces/" + savedMap.id;
+      const revision = savedMap.revision;
+      let result: MapData;
+      if (positions) {
+        const ack = await api<{ revision: number }>(path, "PATCH", {
+          revision,
+          positions,
+        });
+        result = { ...next, revision: ack.revision };
+      } else {
+        result = await api<MapData>(path, "PUT", {
+          ...parseMap(JSON.stringify(next)),
+          revision,
+        });
+      }
+      const { past, future } = history.current;
+      if (action === "undo") past.pop();
+      if (action === "redo") future.pop();
+      if (action === "edit") future.length = 0;
+      const stack = action === "undo" ? future : past;
+      stack.push(savedMap);
+      if (stack.length > 20) stack.shift();
       setMap(result);
+      if (selected && !result.notes.some((n) => n.id === selected))
+        select(null);
       setLayoutDraft(null);
       setFailed(null);
       return true;
     } catch (e) {
       const failure = e as Error & { status?: number };
       setError(failure.message);
-      setFailed({ draft: next, canRetry: failure.status !== 409 });
+      setFailed({
+        draft: next,
+        canRetry: failure.status !== 409,
+        action,
+        positions,
+      });
       return false;
     } finally {
       lock.current = false;
@@ -136,6 +208,7 @@ export function Workspace({
     setBusy(true);
     try {
       setMap(await api<MapData>("/workspaces/" + savedMap.id));
+      history.current = { past: [], future: [] };
       setLayoutDraft(null);
       setFailed(null);
       setError("");
@@ -147,19 +220,19 @@ export function Workspace({
     }
   }
   function moveNotes(positions: Map<string, { x: number; y: number }>) {
-    if (lock.current) return;
-    let changed = false;
+    if (lock.current || failed) return;
+    const changed: PositionChange[] = [];
     const notes = map.notes.map((note) => {
       const position = positions.get(note.id);
       if (!position || (note.x === position.x && note.y === position.y))
         return note;
-      changed = true;
+      changed.push({ id: note.id, ...position });
       return { ...note, ...position };
     });
-    if (!changed) return;
+    if (!changed.length) return;
     const next = { ...map, notes };
     setLayoutDraft(next);
-    void save(next);
+    void save(next, "edit", changed);
   }
   function selectNote(id: string) {
     backFocus.current = document.activeElement as HTMLElement;
@@ -248,7 +321,12 @@ export function Workspace({
           <div className="railSection">
             <div className="railHeading">
               Notes <span>{map.notes.length}</span>
-              <button className="icon" aria-label="Create note" onClick={add}>
+              <button
+                className="icon"
+                aria-label="Create note"
+                disabled={blocked}
+                onClick={add}
+              >
                 <Plus />
               </button>
             </div>
@@ -325,7 +403,7 @@ export function Workspace({
                 </div>
               </div>
             </div>
-            <button className="primary" onClick={add} disabled={busy}>
+            <button className="primary" onClick={add} disabled={blocked}>
               <Plus />
               New note
             </button>
@@ -350,7 +428,44 @@ export function Workspace({
             <div className="tools">
               <button
                 className="icon"
+                aria-label="Undo"
+                title="Undo (Ctrl/⌘ Z)"
+                disabled={busy || !!failed || !history.current.past.length}
+                onClick={() => travel("undo")}
+              >
+                <Undo2 />
+              </button>
+              <button
+                className="icon"
+                aria-label="Redo"
+                title="Redo (Ctrl/⌘ Shift Z)"
+                disabled={busy || !!failed || !history.current.future.length}
+                onClick={() => travel("redo")}
+              >
+                <Redo2 />
+              </button>
+              <button
+                aria-label="Study review"
+                title="Study review"
+                disabled={blocked}
+                onClick={() => setPanel("review")}
+              >
+                <BookOpenCheck />
+                <span>Review</span>
+              </button>
+              <button
+                aria-label="Share revision sheet"
+                title="Share revision sheet"
+                disabled={blocked}
+                onClick={() => setPanel("share")}
+              >
+                <Share2 />
+                <span>Share</span>
+              </button>
+              <button
+                className="icon"
                 aria-label="Rename workspace"
+                disabled={blocked}
                 onClick={() => {
                   setRename(map.name);
                   setPanel("rename");
@@ -358,7 +473,7 @@ export function Workspace({
               >
                 <Pencil />
               </button>
-              <button onClick={() => download(map)}>
+              <button aria-label="Export" onClick={() => download(map)}>
                 <Download />
                 <span>Export</span>
               </button>
@@ -372,7 +487,9 @@ export function Workspace({
                   {failed.canRetry && (
                     <button
                       disabled={busy}
-                      onClick={() => void save(failed.draft)}
+                      onClick={() =>
+                        void save(failed.draft, failed.action, failed.positions)
+                      }
                     >
                       Retry save
                     </button>
@@ -407,13 +524,19 @@ export function Workspace({
               </button>
             </div>
           )}
+          {selected && !note && (
+            <div className="banner" role="status">
+              This note is no longer in this workspace.{" "}
+              <button onClick={() => select(null)}>Dismiss</button>
+            </div>
+          )}
           <div className="workbody">
             <section className="surface" aria-label="Workspace contents">
               {!map.notes.length ? (
                 <div className="empty">
                   <Compass />
                   <h2>Your first idea starts here</h2>
-                  <button onClick={add} className="primary">
+                  <button onClick={add} disabled={blocked} className="primary">
                     <Plus />
                     Create a note
                   </button>
@@ -423,8 +546,14 @@ export function Workspace({
                   map={map}
                   active={selected}
                   visible={visible}
-                  select={selectNote}
-                  disabled={busy}
+                  focusNode={focusNode}
+                  onFocused={() => setFocusNode(null)}
+                  select={(id) => {
+                    previousSelection.current = id;
+                    setFocusNode(null);
+                    selectNote(id);
+                  }}
+                  disabled={busy || !!failed}
                   move={moveNotes}
                   initialViewport={viewport.current}
                   onViewportChange={(next) => {
@@ -460,6 +589,8 @@ export function Workspace({
                   backFocus.current?.focus();
                 }}
                 edit={() => edit(note)}
+                review={() => setPanel("review")}
+                disabled={blocked}
                 select={selectNote}
                 link={(target) =>
                   void save({
@@ -537,6 +668,10 @@ export function Workspace({
           </form>
         </Dialog>
       )}
+      {panel === "review" && (
+        <ReviewDialog map={savedMap} topic={selected} close={closePanel} />
+      )}
+      {panel === "share" && <ShareDialog map={savedMap} close={closePanel} />}
       {editing && (
         <NoteForm
           note={editing}

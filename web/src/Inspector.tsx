@@ -17,6 +17,8 @@ export function Inspector({
   map,
   close,
   edit,
+  review,
+  disabled,
   select,
   link,
   unlink,
@@ -26,6 +28,8 @@ export function Inspector({
   map: MapData;
   close: () => void;
   edit: () => void;
+  review: () => void;
+  disabled: boolean;
   select: (id: string) => void;
   link: (id: string) => void;
   unlink: (id: string) => void;
@@ -65,9 +69,13 @@ export function Inspector({
           ))}
         </div>
         <p className="bodyText">{note.content || "This note is empty."}</p>
-        <button onClick={edit}>
+        <button disabled={disabled} onClick={edit}>
           <FilePenLine />
           Edit note
+        </button>
+        <button disabled={disabled} onClick={review}>
+          <Link2 />
+          Review this topic
         </button>
         <section className="related">
           <h3>
@@ -82,6 +90,7 @@ export function Inspector({
               </button>
               <button
                 aria-label="Remove connection"
+                disabled={disabled}
                 className="icon"
                 onClick={() => unlink(id)}
               >
@@ -93,6 +102,7 @@ export function Inspector({
             <Plus />
             <select
               aria-label="Connect another note"
+              disabled={disabled}
               value=""
               onChange={(e) => link(e.target.value)}
             >
@@ -107,7 +117,7 @@ export function Inspector({
             </select>
           </label>
         </section>
-        <button className="danger quiet" onClick={remove}>
+        <button disabled={disabled} className="danger quiet" onClick={remove}>
           <Trash2 />
           Delete note
         </button>

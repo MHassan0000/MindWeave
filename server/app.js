@@ -8,6 +8,7 @@ import path from "node:path";
 import { ZodError } from "zod";
 import { authRouter, fail } from "./auth.js";
 import { workspaces } from "./workspaces.js";
+import { readSheet } from "./study.js";
 export function createApp({ origin, secret, secure = false, proxy = 0, send }) {
   const app = express();
   const allowedOrigins = new Set([origin]);
@@ -46,6 +47,7 @@ export function createApp({ origin, secret, secure = false, proxy = 0, send }) {
     res.set("X-Request-Id", randomUUID());
     next();
   });
+  api.get("/sheets/:token", readSheet);
   api.use(
     session({
       name: "mw.sid",

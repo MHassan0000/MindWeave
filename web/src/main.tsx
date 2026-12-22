@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { Home } from "./Home";
 import { Auth, Library } from "./Dialogs";
+import { PublicSheet } from "./Sheets";
 import { api, type MapData, type User } from "./data";
 import "@fontsource/newsreader/latin-500.css";
 import "@fontsource/newsreader/latin-500-italic.css";
@@ -47,13 +48,17 @@ const subscribe = (fn: () => void) => {
 function App() {
   const hash = useSyncExternalStore(subscribe, () => location.hash);
   const [theme, setTheme] = useState(initialTheme);
-  const [route = "", id = ""] = hash.replace(/^#\/?/, "").split("/");
+  const [path, query = ""] = hash.slice(1).split("?");
+  const [route = "", id = ""] = path.replace(/^\//, "").split("/");
+  const params = new URLSearchParams(query);
+  const publicSheet = route === "sheet";
   const [user, setUser] = useState<User | null>(null),
     [ready, setReady] = useState(false);
   const [workspace, setWorkspace] = useState<MapData | null>(null),
     [problem, setProblem] = useState(""),
     [attempt, retry] = useState(0);
   useEffect(() => {
+    if (publicSheet) return;
     let valid = true;
     api<User>("/auth/me")
       .then((u) => {
@@ -73,8 +78,12 @@ function App() {
     return () => {
       valid = false;
     };
-  }, [attempt]);
+  }, [attempt, publicSheet]);
   useEffect(() => {
+    if (route === "library" && workspace) {
+      setWorkspace(null);
+      return;
+    }
     if (route !== "workspace" || !id || !user || workspace?.id === id) return;
     let valid = true;
     setProblem("");
@@ -118,11 +127,21 @@ function App() {
   const privatePage = route === "workspace" || route === "library";
   const authPage = ["login", "register", "verify", "reset"].includes(route);
   let body;
-  if (privatePage && ready && user) {
+  if (route === "sheet") {
+    body = <PublicSheet key={id} token={id} />;
+  } else if (privatePage && ready && user) {
     if (route === "workspace" && workspace?.id === id) {
       body = (
         <Workspace
           key={id}
+          selected={params.get("note")}
+          select={(note) =>
+            navigate(
+              "workspace/" +
+                id +
+                (note ? "?" + new URLSearchParams({ note }) : ""),
+            )
+          }
           map={workspace}
           setMap={setWorkspace}
           user={user}
@@ -149,6 +168,7 @@ function App() {
           </header>
           {route === "library" ? (
             <Library
+              initialQuery={params.get("q") ?? ""}
               user={user}
               open={(m) => {
                 setWorkspace(m);

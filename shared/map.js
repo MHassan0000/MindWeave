@@ -7,6 +7,11 @@ const coordinate = z
   .finite()
   .min(-mapCoordinateLimit)
   .max(mapCoordinateLimit);
+export const notePositionSchema = z.object({
+  id: z.string().min(1).max(128),
+  x: coordinate,
+  y: coordinate,
+});
 const note = z.object({
   id: z.string().min(1).max(128),
   title,

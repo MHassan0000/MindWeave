@@ -376,6 +376,140 @@ h1 {
 .tools button {
   font-size: 13px;
 }
+.toolbar {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.tools {
+  flex-wrap: wrap;
+}
+.tools button:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+.librarySearch {
+  margin: 16px 0 20px;
+}
+.libraryPage .librarySearch label {
+  display: flex;
+  align-items: center;
+  background: var(--canvas);
+  padding: 2px 12px;
+}
+.libraryPage .librarySearch input {
+  border: 0;
+  flex: 1;
+  min-width: 0;
+}
+.searchMatches {
+  display: grid;
+  gap: 4px;
+}
+.searchMatches a {
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.searchMatches a:hover,
+.searchMatches a:focus-visible {
+  background: var(--soft);
+}
+.searchMatches a span {
+  color: var(--muted);
+}
+.studyCard,
+.sheetPreview {
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--canvas);
+  overflow-wrap: anywhere;
+}
+.studyCard progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 12px 0 20px;
+  accent-color: var(--primary);
+}
+.studyCard h3,
+.sheetContents h3 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+.noteText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.studyStart select,
+.shareControls select {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 10px;
+  max-width: 100%;
+}
+.sheetPreview summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.sheetPreview .sheetContents {
+  max-height: 38dvh;
+  overflow: auto;
+}
+.sheetContents header {
+  display: block;
+  margin: 24px 0 15px;
+}
+.sheetContents h2 {
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  margin: 0;
+}
+.sheetContents article {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.sheetContents small svg {
+  vertical-align: middle;
+  width: 14px;
+}
+.shareControls {
+  display: grid;
+  gap: 12px;
+}
+.publicSheet {
+  min-height: 100dvh;
+  background: var(--canvas);
+}
+.publicSheet > section {
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+.publicSheet h1 {
+  font-size: 1rem;
+  color: var(--muted);
+}
+@media (max-width: 500px) {
+  .toolbar .tools {
+    gap: 3px;
+  }
+  .toolbar .tools .icon {
+    min-width: 34px;
+    min-height: 36px;
+  }
+  .toolbar .tools button:last-child span {
+    display: none;
+  }
+}
 .workbody {
   display: flex;
   flex: 1;

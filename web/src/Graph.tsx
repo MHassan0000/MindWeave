@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   ReactFlow,
   ConnectionMode,
@@ -8,6 +8,7 @@ import {
   Panel,
   useNodesState,
   useReactFlow,
+  useNodesInitialized,
   ReactFlowProvider,
   type Node,
   type NodeProps,
@@ -67,7 +68,7 @@ const Card = memo(function Card({ data }: NodeProps<CardNode>) {
         <span>{note.tags[0] || "Note"}</span>
       </div>
       <h3>{note.title}</h3>
-      <p>{note.content || "Empty note"}</p>
+      <p>{note.content.slice(0, 240) || "Empty note"}</p>
       <footer>
         <Link2 />
         {count}
@@ -82,6 +83,8 @@ const coordinate = (value: number) =>
 type Props = {
   map: MapData;
   active: string | null;
+  focusNode: string | null;
+  onFocused: () => void;
   visible: Set<string>;
   select: (id: string) => void;
   move: (positions: Map<string, { x: number; y: number }>) => void;
@@ -92,6 +95,8 @@ type Props = {
 function Canvas({
   map,
   active,
+  focusNode,
+  onFocused,
   visible,
   select,
   move,
@@ -135,6 +140,17 @@ function Canvas({
       return model.map((node) => {
         const live = byId.get(node.id);
         if (!live) return node;
+        if (
+          live.data.note === node.data.note &&
+          live.data.count === node.data.count &&
+          live.data.active === node.data.active &&
+          live.style?.opacity === node.style?.opacity &&
+          (live.dragging ||
+            (live.position.x === node.position.x &&
+              live.position.y === node.position.y)) &&
+          (!activeChanged || live.selected === node.selected)
+        )
+          return live;
         return {
           ...live,
           ...node,
@@ -145,7 +161,9 @@ function Canvas({
     });
   }, [active, model, setNodes]);
   const edges = useMemo(() => {
-    const positions = new Map(nodes.map((node) => [node.id, node.position]));
+    // React Flow anchors edges to live nodes during a drag. Choose new handle
+    // directions on drop so moving one card does not rebuild every edge per frame.
+    const positions = new Map(map.notes.map((note) => [note.id, note]));
     return map.connections.map((e) => {
       const from = positions.get(e.source),
         to = positions.get(e.target);
@@ -169,8 +187,21 @@ function Canvas({
         style: { stroke: "var(--wire)", strokeWidth: 2 },
       };
     });
-  }, [map.connections, nodes]);
+  }, [map.connections, map.notes]);
   const flow = useReactFlow();
+  const measured = useNodesInitialized();
+  useEffect(() => {
+    if (!focusNode || !measured) return;
+    const frame = requestAnimationFrame(() => {
+      void flow.fitView({
+        nodes: [{ id: focusNode }],
+        padding: 0.5,
+        maxZoom: 1,
+      });
+      onFocused();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusNode, measured, flow, onFocused]);
   return (
     <ReactFlow
       nodes={nodes}

@@ -6,6 +6,12 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/app.js";
 import { User, Workspace, Throttle } from "../server/models.js";
 import { createServer } from "node:http";
+import {
+  historyJourney,
+  studyJourney,
+  resumeReview,
+  measureCanvas,
+} from "./editor-journeys.mjs";
 const db = await MongoMemoryServer.create({
   binary: { downloadDir: path.resolve(".local/bin") },
   instance: { launchTimeout: 90000 },
@@ -168,18 +174,20 @@ try {
     (element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).m11,
   );
   const card = await domNote.locator(".graphCard").boundingBox();
+  const initialPosition = await notePosition();
   let releaseSave;
   const saveGate = new Promise((resolve) => {
     releaseSave = resolve;
   });
   async function holdSave(route) {
-    if (route.request().method() === "PUT") await saveGate;
+    if (route.request().method() === "PATCH") await saveGate;
     await route.continue();
   }
   await page.route("**/api/v1/workspaces/**", holdSave);
   const moved = page.waitForResponse(
     (r) =>
-      r.request().method() === "PUT" && r.url().includes("/api/v1/workspaces/"),
+      r.request().method() === "PATCH" &&
+      r.url().includes("/api/v1/workspaces/"),
   );
   await page.mouse.move(card.x + 30, card.y + 30);
   await page.mouse.down();
@@ -189,7 +197,9 @@ try {
   await page.getByRole("status").filter({ hasText: "Saving" }).waitFor();
   const pending = await notePosition();
   releaseSave();
-  const movedMap = await (await moved).json();
+  const ack = await moved;
+  assert.equal(ack.status(), 200);
+  const movedMap = await (await page.request.get(ack.url())).json();
   await page.unroute("**/api/v1/workspaces/**", holdSave);
   assert.deepEqual(pending, dragging);
   let savedPosition = movedMap.notes.find((n) => n.id === "dom");
@@ -199,6 +209,7 @@ try {
     .filter({ hasText: "Saved to your library" })
     .waitFor();
   assert.ok(Math.abs((await notePosition()).x - savedPosition.x) < 0.01);
+  await historyJourney(page, workspaceUrl, initialPosition, savedPosition);
   const beforeZoom = await camera();
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
   await page.waitForFunction(
@@ -213,7 +224,7 @@ try {
   assert.equal(await camera(), zoomedCamera);
   await page.getByRole("button", { name: "Fit map", exact: true }).click();
   async function failSave(route) {
-    if (route.request().method() !== "PUT") return route.continue();
+    if (route.request().method() !== "PATCH") return route.continue();
     await route.fulfill({
       status: 503,
       json: { message: "The map could not be saved." },
@@ -229,13 +240,15 @@ try {
   await page.unroute("**/api/v1/workspaces/**", failSave);
   const retried = page.waitForResponse(
     (response) =>
-      response.request().method() === "PUT" &&
+      response.request().method() === "PATCH" &&
       response.url().includes("/api/v1/workspaces/"),
   );
   await retry.click();
-  savedPosition = (await (await retried).json()).notes.find(
-    (note) => note.id === "dom",
-  );
+  const retryAck = await retried;
+  assert.equal(retryAck.status(), 200);
+  savedPosition = (
+    await (await page.request.get(retryAck.url())).json()
+  ).notes.find((note) => note.id === "dom");
   assert.ok(Math.abs(savedPosition.x - unsavedPosition.x) < 0.01);
   await page.getByRole("button", { name: "New note", exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Exam review");
@@ -263,6 +276,7 @@ try {
     .locator(".related button")
     .filter({ hasText: "Fetch API" })
     .waitFor();
+  await studyJourney(page, workspaceUrl, browser);
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.locator(".loginBtn").waitFor();
   await page.locator(".loginBtn").click();
@@ -324,6 +338,7 @@ try {
     ),
     true,
   );
+  await resumeReview(mobile);
   await mobile.locator(".noteList button").first().click();
   await mobile.getByRole("button", { name: "Edit note", exact: true }).click();
   await mobile.getByLabel("Title", { exact: true }).fill("Saved on phone");
@@ -338,6 +353,13 @@ try {
     .filter({ hasText: "Saved on phone" })
     .waitFor();
   assert.deepEqual(errors, []);
+  if (process.argv.includes("--measure"))
+    await measureCanvas(
+      browser,
+      phone,
+      origin,
+      (await User.findOne({ email: "browser@example.test" }))._id,
+    );
   console.log("Desktop and mobile browser journeys passed.");
 } finally {
   await browser?.close();
