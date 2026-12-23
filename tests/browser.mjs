@@ -156,6 +156,31 @@ try {
   await page.getByRole("button", { name: "Confirm import" }).click();
   await page.getByText("Saved to your library").waitFor();
   const workspaceUrl = page.url();
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.getByRole("button", { name: "Expand sidebar" }).waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: "Find a note" }).waitFor();
+  assert.equal(
+    await page.getByRole("navigation", { name: "Workspace notes" }).count(),
+    0,
+  );
+  await page.keyboard.press("/");
+  const noteSearch = page.getByRole("textbox", { name: "Search notes" });
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("aria-label") === "Search notes",
+  );
+  await noteSearch.fill("DOM Manipulation");
+  assert.equal(
+    await page
+      .getByRole("navigation", { name: "Workspace notes" })
+      .getByRole("button")
+      .count(),
+    1,
+  );
+  await noteSearch.fill("");
+  await noteSearch.blur();
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
   await page.waitForFunction(
     () => document.querySelectorAll(".react-flow__edge").length === 9,
   );
@@ -339,6 +364,21 @@ try {
     true,
   );
   await resumeReview(mobile);
+  const opener = mobile.getByRole("button", { name: "Open navigation" });
+  await opener.tap();
+  const drawer = mobile.getByRole("dialog", { name: "Workspace navigation" });
+  await drawer.waitFor();
+  await drawer.getByLabel("Search notes").fill("Exam review");
+  await drawer.getByRole("button", { name: "Exam review", exact: true }).tap();
+  await mobile
+    .locator(".inspector h2")
+    .filter({ hasText: "Exam review" })
+    .waitFor();
+  await mobile.getByRole("button", { name: "Close note details" }).tap();
+  await opener.tap();
+  await drawer.getByLabel("Search notes").fill("");
+  await mobile.keyboard.press("Escape");
+  await drawer.waitFor({ state: "hidden" });
   await mobile.locator(".noteList button").first().click();
   await mobile.getByRole("button", { name: "Edit note", exact: true }).click();
   await mobile.getByLabel("Title", { exact: true }).fill("Saved on phone");

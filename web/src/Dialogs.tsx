@@ -292,7 +292,12 @@ export function Library({
           <h1>Your workspaces</h1>
           <p>{user.email}</p>
         </div>
-        <FolderOpen />
+        {loaded && (
+          <span className="libraryTotal">
+            <FolderOpen />
+            {rows.length} {rows.length === 1 ? "workspace" : "workspaces"}
+          </span>
+        )}
       </header>
       <LibrarySearch initialQuery={initialQuery} />
       <fieldset disabled={busy}>
@@ -306,12 +311,21 @@ export function Library({
                   )
                 }
               >
-                <FolderOpen />
+                <span className="courseIcon">
+                  <FolderOpen />
+                </span>
                 <span>
-                  {r.name}
+                  <strong>{r.name}</strong>
                   <small>
-                    {r.noteCount} notes ·{" "}
-                    {new Date(r.updatedAt).toLocaleDateString()}
+                    {r.noteCount} {r.noteCount === 1 ? "note" : "notes"} ·
+                    Updated{" "}
+                    <time dateTime={r.updatedAt}>
+                      {new Date(r.updatedAt).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </time>
                   </small>
                 </span>
               </button>

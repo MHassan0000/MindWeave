@@ -10,6 +10,7 @@ import { ArrowLeft, LogOut } from "lucide-react";
 import { Home } from "./Home";
 import { Auth, Library } from "./Dialogs";
 import { PublicSheet } from "./Sheets";
+import { ThemeButton } from "./ThemeButton";
 import { api, type MapData, type User } from "./data";
 import "@fontsource/newsreader/latin-500.css";
 import "@fontsource/newsreader/latin-500-italic.css";
@@ -147,6 +148,8 @@ function App() {
           user={user}
           library={library}
           signOut={logout}
+          theme={theme}
+          toggleTheme={toggleTheme}
         />
       );
     } else
@@ -158,6 +161,7 @@ function App() {
               MindWeave
             </a>
             <div className="topRight">
+              <ThemeButton theme={theme} toggle={toggleTheme} />
               <button
                 onClick={() => logout().catch((e) => setProblem(e.message))}
               >

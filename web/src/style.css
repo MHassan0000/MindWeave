@@ -179,42 +179,7 @@ small {
   flex: 1;
   min-height: 0;
 }
-.rail {
-  width: 230px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-  background: var(--rail);
-  padding: 22px 16px 14px;
-  border-right: 1px solid var(--line);
-}
-.library {
-  background: transparent;
-  justify-content: flex-start;
-  font-weight: 600;
-}
-.library svg:last-child {
-  margin-left: auto;
-}
-.railSection {
-  margin-top: 26px;
-}
-.railHeading {
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-  gap: 8px;
-  margin: 0 5px 10px;
-}
-.railHeading span,
-.related h3 small {
-  color: var(--muted);
-  font-size: 12px;
-}
-.railHeading button {
-  margin-left: auto;
-}
+.related h3 small { color: var(--muted); font-size: 12px; }
 .search {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -255,7 +220,6 @@ nav button svg {
   color: var(--muted);
   width: 15px;
 }
-.chosen,
 .filters button[aria-pressed="true"] {
   background: var(--soft);
   color: var(--primary);
@@ -280,15 +244,6 @@ nav button svg {
 .filters svg {
   width: 11px;
 }
-.railFoot {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-top: auto;
-  padding: 22px 4px 0;
-  font-weight: 500;
-}
-.railFoot small,
 .libraryRows small {
   display: block;
   font-weight: 400;
@@ -506,9 +461,7 @@ h1 {
     min-width: 34px;
     min-height: 36px;
   }
-  .toolbar .tools button:last-child span {
-    display: none;
-  }
+
 }
 .workbody {
   display: flex;
@@ -879,18 +832,6 @@ fieldset {
   margin-left: auto;
 }
 @media (max-width: 900px) {
-  .rail {
-    display: none;
-  }
-  .rail.open {
-    display: flex;
-    position: fixed;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    z-index: 11;
-    width: min(290px, 85vw);
-  }
   .mobileMenu {
     display: inline-flex;
   }

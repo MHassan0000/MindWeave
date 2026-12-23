@@ -19,6 +19,7 @@ export function Inspector({
   edit,
   review,
   disabled,
+  navigationOpen,
   select,
   link,
   unlink,
@@ -30,13 +31,14 @@ export function Inspector({
   edit: () => void;
   review: () => void;
   disabled: boolean;
+  navigationOpen: boolean;
   select: (id: string) => void;
   link: (id: string) => void;
   unlink: (id: string) => void;
   remove: () => void;
 }) {
   const drawer = useDrawer<HTMLElement>(
-    true,
+    !navigationOpen,
     "(max-width: 700px)",
     "Note details",
   );

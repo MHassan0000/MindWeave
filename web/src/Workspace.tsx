@@ -8,17 +8,12 @@ import {
   Compass,
   Download,
   FileText,
-  FolderOpen,
-  Hash,
   LayoutList,
   Link2,
-  LogOut,
   Network,
   Pencil,
   Plus,
-  Search,
   X,
-  Cloud,
   PanelLeft,
   Undo2,
   Redo2,
@@ -30,7 +25,9 @@ import { ReviewDialog } from "./ReviewDialog";
 import Graph, { NoteIcon, tone } from "./Graph";
 import { Dialog, ExportDraft } from "./Dialogs";
 import { Inspector, NoteForm } from "./Inspector";
-import { useDrawer } from "./useDrawer";
+import { WorkspaceSidebar } from "./WorkspaceSidebar";
+import { ThemeButton } from "./ThemeButton";
+import "./workspace.css";
 import {
   api,
   download,
@@ -45,6 +42,8 @@ export function Workspace({
   user,
   library,
   signOut,
+  theme,
+  toggleTheme,
   selected,
   select,
 }: {
@@ -53,6 +52,8 @@ export function Workspace({
   user: User;
   library: () => void;
   signOut: () => Promise<void>;
+  theme: "dark" | "light";
+  toggleTheme: () => void;
   selected: string | null;
   select: (id: string | null) => void;
 }) {
@@ -74,7 +75,7 @@ export function Workspace({
     [rename, setRename] = useState("");
   const lock = useRef(false),
     viewport = useRef<Viewport | null>(null),
-    searchBox = useRef<HTMLInputElement>(null),
+    navigationTrigger = useRef<HTMLButtonElement>(null),
     backFocus = useRef<HTMLElement | null>(null);
   const map = layoutDraft ?? savedMap;
   const blocked = busy || !!failed;
@@ -97,13 +98,19 @@ export function Workspace({
     if (next && !failed && !lock.current) void save(next, action);
   }
   const note = map.notes.find((n) => n.id === selected);
-  const railRef = useDrawer<HTMLElement>(
-    rail,
-    "(max-width: 900px)",
-    "Workspace navigation",
-  );
   function closePanel() {
     setPanel("");
+  }
+  function closeInspector() {
+    select(null);
+    requestAnimationFrame(() => {
+      const previous = backFocus.current;
+      const target =
+        previous?.isConnected && previous.getClientRects().length
+          ? previous
+          : navigationTrigger.current;
+      target?.focus({ preventScroll: true });
+    });
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -122,19 +129,12 @@ export function Workspace({
           return;
         }
       }
-      if (
-        e.key === "/" &&
-        !(selected && innerWidth <= 700) &&
-        !(e.target as Element).closest("input,textarea,select")
-      ) {
-        e.preventDefault();
-        if (innerWidth <= 900) showRail(true);
-        setTimeout(() => searchBox.current?.focus(), 0);
-      }
       if (e.key === "Escape") {
-        showRail(false);
-        select(null);
-        backFocus.current?.focus();
+        if (rail) {
+          showRail(false);
+          return;
+        }
+        if (selected) closeInspector();
       }
     }
     window.addEventListener("keydown", key);
@@ -235,7 +235,8 @@ export function Workspace({
     void save(next, "edit", changed);
   }
   function selectNote(id: string) {
-    backFocus.current = document.activeElement as HTMLElement;
+    const trigger = document.activeElement as HTMLElement;
+    if (!trigger.closest(".inspector")) backFocus.current = trigger;
     select(id);
     showRail(false);
   }
@@ -281,116 +282,85 @@ export function Workspace({
   }
   return (
     <div className="app">
-      <header className="topbar">
-        <a className="brand" href="#/">
-          <img src="/mark.svg" alt="" />
-          MindWeave
-        </a>
-        <div className="crumb">
-          <span>/</span>
-          <BookOpen />
-          Workspace
-        </div>
-        <div className="topRight">
-          <button onClick={logout} disabled={busy}>
-            <LogOut />
-            Sign out
-          </button>
-        </div>
-      </header>
       <div className="layout">
         {rail && (
           <button
             className="scrim"
-            aria-label="Close navigation"
+            tabIndex={-1}
+            aria-label="Dismiss navigation backdrop"
             onClick={() => showRail(false)}
           />
         )}
-        <aside ref={railRef} className={"rail " + (rail ? "open" : "")}>
-          {rail && (
-            <button className="closeNav" onClick={() => showRail(false)}>
-              <X />
-              Close navigation
+        <WorkspaceSidebar
+          notes={map.notes}
+          tags={tags}
+          visible={visible}
+          selected={selected}
+          user={user}
+          query={query}
+          search={search}
+          tag={tag}
+          setTag={setTag}
+          open={rail}
+          show={showRail}
+          editing={!!panel || !!editing}
+          blocked={blocked}
+          busy={busy}
+          select={selectNote}
+          add={add}
+          library={library}
+          logout={logout}
+        />
+        <main>
+          <header className="editorBar">
+            <button
+              className="mobileMenu icon"
+              ref={navigationTrigger}
+              onClick={() => showRail(true)}
+              aria-controls="workspace-sidebar"
+              aria-expanded={rail}
+              aria-label="Open navigation"
+            >
+              <PanelLeft />
             </button>
-          )}
-          <button className="library" onClick={library} disabled={busy}>
-            <FolderOpen />
-            Workspace library
-            <ChevronRight />
-          </button>
-          <div className="railSection">
-            <div className="railHeading">
-              Notes <span>{map.notes.length}</span>
+            <div className="editorPath">
+              <button onClick={library} disabled={busy}>
+                Library
+              </button>
+              <ChevronRight />
+              <BookOpen />
+              <span>Workspace</span>
+            </div>
+            <div className="editorUtilities">
+              <ThemeButton theme={theme} toggle={toggleTheme} />
+              <span className="toolRule" aria-hidden="true" />
               <button
                 className="icon"
-                aria-label="Create note"
+                aria-label="Rename workspace"
+                title="Rename workspace"
                 disabled={blocked}
-                onClick={add}
+                onClick={() => {
+                  setRename(map.name);
+                  setPanel("rename");
+                }}
               >
-                <Plus />
+                <Pencil />
+              </button>
+              <button
+                className="exportAction"
+                title="Export workspace"
+                aria-label="Export"
+                onClick={() => download(map)}
+              >
+                <Download />
+                <span>Export</span>
               </button>
             </div>
-            <div className="search">
-              <Search />
-              <input
-                aria-label="Search notes"
-                ref={searchBox}
-                placeholder="Search notes"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-              />
-              <kbd>/</kbd>
-            </div>
-            <nav aria-label="Workspace notes">
-              {map.notes
-                .filter((n) => visible.has(n.id))
-                .map((n) => (
-                  <button
-                    key={n.id}
-                    className={selected === n.id ? "chosen" : ""}
-                    onClick={() => selectNote(n.id)}
-                  >
-                    <FileText />
-                    {n.title}
-                  </button>
-                ))}
-              {!visible.size && <p className="muted">No matching notes</p>}
-            </nav>
-          </div>
-          <div className="railSection">
-            <div className="railHeading">Tags</div>
-            <div className="filters">
-              {tags.map((t) => (
-                <button
-                  key={t}
-                  aria-pressed={tag === t}
-                  onClick={() => setTag(tag === t ? "" : t)}
-                >
-                  <Hash />
-                  {t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="railFoot">
-            <Cloud />
-            <div>
-              Private library<small>{user.email}</small>
-            </div>
-          </div>
-        </aside>
-        <main>
+          </header>
           <div className="workspaceHead">
             <div className="titleblock">
-              <button
-                className="mobileMenu icon"
-                onClick={() => showRail(true)}
-                aria-label="Open navigation"
-              >
-                <PanelLeft />
-              </button>
               <div>
-                <h1>{map.name}</h1>
+                <h1 title={map.name}>{map.name}</h1>
                 <div className="counts">
                   <span>
                     <FileText />
@@ -444,6 +414,7 @@ export function Workspace({
               >
                 <Redo2 />
               </button>
+              <span className="toolRule" aria-hidden="true" />
               <button
                 aria-label="Study review"
                 title="Study review"
@@ -461,21 +432,6 @@ export function Workspace({
               >
                 <Share2 />
                 <span>Share</span>
-              </button>
-              <button
-                className="icon"
-                aria-label="Rename workspace"
-                disabled={blocked}
-                onClick={() => {
-                  setRename(map.name);
-                  setPanel("rename");
-                }}
-              >
-                <Pencil />
-              </button>
-              <button aria-label="Export" onClick={() => download(map)}>
-                <Download />
-                <span>Export</span>
               </button>
             </div>
           </div>
@@ -565,7 +521,11 @@ export function Workspace({
                   {map.notes
                     .filter((n) => visible.has(n.id))
                     .map((n) => (
-                      <button key={n.id} onClick={() => selectNote(n.id)}>
+                      <button
+                        key={n.id}
+                        aria-current={selected === n.id ? "true" : undefined}
+                        onClick={() => selectNote(n.id)}
+                      >
                         <span className={"listIcon " + tone(n)}>
                           <NoteIcon note={n} />
                         </span>
@@ -584,10 +544,8 @@ export function Workspace({
               <Inspector
                 note={note}
                 map={map}
-                close={() => {
-                  select(null);
-                  backFocus.current?.focus();
-                }}
+                close={closeInspector}
+                navigationOpen={rail}
                 edit={() => edit(note)}
                 review={() => setPanel("review")}
                 disabled={blocked}

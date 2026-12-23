@@ -93,7 +93,7 @@ Self-hosted Poppins sets the navigation, workspace headings, graph card titles, 
 
 The home page aligns the header, hero and preview on a centered measure capped at 1280px. The hero divides almost evenly between copy and artwork. At 640px and below, the artwork moves below the actions, the map preview stacks above its note detail and the page has 20px side margins.
 
-The workspace fills the viewport. A 230px rail holds the library, note search and filters. The canvas takes the remaining space beside the note inspector. At 900px and below, the rail opens as a drawer. At 700px and below, the inspector fills the screen and its header stays within reach. The separate library page uses a centered 840px measure.
+The workspace fills the viewport. Its 264px sidebar groups library navigation, search, a scrollable note index and tag filters. The brand and account controls stay in reach. On desktop, the sidebar can collapse to a 68px rail, giving the canvas more room. At 900px and below, navigation opens as a drawer. At 700px and below, the inspector fills the screen. The separate library page uses a centered 840px measure.
 
 ## Elevation & Depth
 

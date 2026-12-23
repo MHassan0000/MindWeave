@@ -1,0 +1,474 @@
+.rail {
+  width: 264px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--rail);
+  border-inline-end: 1px solid var(--line);
+  transition: width 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.railBrand,
+.editorBar {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+.railBrand {
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 16px;
+}
+.railBrand .brand {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  gap: 8px;
+}
+.railBrand img {
+  width: 28px;
+  height: 28px;
+}
+.rail .icon,
+.editorBar .icon {
+  color: var(--muted);
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.rail .icon:hover,
+.editorBar .icon:hover {
+  color: var(--ink);
+}
+.railActions {
+  display: grid;
+  gap: 12px;
+  padding: 18px 14px 0;
+}
+.rail .library {
+  background: transparent;
+  border-color: transparent;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px;
+  font-weight: 500;
+}
+.rail .library:hover {
+  background: var(--soft);
+}
+.rail .trailing {
+  margin-left: auto;
+  width: 14px;
+  color: var(--muted);
+}
+.rail .search {
+  padding: 9px 10px;
+  background: var(--canvas);
+}
+.rail .search:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.rail .search input:focus {
+  outline: none;
+}
+.rail .search kbd {
+  font: inherit;
+  font-size: 11px;
+}
+.compactAction,
+.drawerClose {
+  display: none;
+}
+.notebookIndex {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  padding: 20px 14px;
+}
+.railHeading,
+.tagSection summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 6px;
+  min-height: 32px;
+}
+.railHeading small,
+.tagSection small {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.railHeading .icon {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+}
+.noteIndex {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: min(70px, 25%);
+  overflow-y: auto;
+  margin: 4px 0 0;
+  gap: 2px;
+}
+.noteIndex button {
+  width: 100%;
+  min-height: 39px;
+  padding: 5px 7px;
+  gap: 10px;
+  border: 0;
+  flex-shrink: 0;
+}
+.noteIndex button:focus-visible,
+.tagSection summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.noteIndex button[aria-current="true"],
+.noteList button[aria-current="true"] {
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+.indexIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--card);
+}
+.indexIcon svg {
+  color: var(--cardink);
+  width: 14px;
+}
+.indexTitle,
+.profileText strong,
+.profileText small {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.noteIndex p {
+  padding: 8px 6px;
+  font-size: 13px;
+}
+.tagSection {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  max-height: 40%;
+  overflow-y: auto;
+  flex: none;
+}
+.tagSection summary {
+  cursor: pointer;
+  list-style: none;
+}
+.tagSection summary::-webkit-details-marker {
+  display: none;
+}
+.tagSection summary svg {
+  width: 14px;
+  margin-left: auto;
+}
+.tagSection[open] summary svg {
+  transform: rotate(90deg);
+}
+.tagSection .filters {
+  padding: 5px 5px 6px;
+}
+.tagSection button {
+  max-width: 100%;
+}
+.tagSection button span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.railFoot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding: 12px 14px;
+}
+.profileMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.profileText {
+  min-width: 0;
+  flex: 1;
+}
+.profileText strong,
+.profileText small {
+  display: block;
+}
+.profileText strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.profileText small {
+  font-size: 11px;
+}
+.editorBar {
+  gap: 10px;
+  padding: 0 28px;
+  background: var(--paper);
+}
+.editorPath,
+.editorUtilities {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.editorPath {
+  color: var(--muted);
+}
+.editorPath button {
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+  color: inherit;
+}
+.editorPath button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.editorPath svg {
+  width: 14px;
+}
+.editorPath span {
+  color: var(--ink);
+}
+.editorUtilities {
+  margin-left: auto;
+  gap: 4px;
+}
+.toolRule {
+  height: 18px;
+  width: 1px;
+  flex: none;
+  margin: 0 4px;
+  background: var(--line);
+}
+.exportAction {
+  font-size: 12px;
+  padding: 7px 10px;
+}
+.app .workspaceHead h1 {
+  font-size: 2rem;
+  line-height: 1.17;
+  letter-spacing: -0.04em;
+}
+.workspaceHead {
+  padding: 24px 28px 20px;
+}
+.app .toolbar {
+  padding-inline: 28px;
+}
+.toolbar .tools {
+  gap: 4px;
+}
+.toolbar .tools button:not(.icon) {
+  border-color: transparent;
+  background: transparent;
+}
+.toolbar .tools button:not(.icon):hover {
+  background: var(--soft);
+}
+.noteList > button > span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.noteList > button:hover {
+  background: var(--rail);
+}
+.status {
+  background: var(--paper);
+}
+.status span {
+  min-width: 0;
+}
+@media (min-width: 901px) {
+  .rail.compact {
+    width: 68px;
+  }
+  .compact .railBrand {
+    flex-direction: column;
+    justify-content: center;
+    padding: 14px 0 8px;
+  }
+  .compact .brand span,
+  .compact .library span,
+  .compact .trailing,
+  .compact .search,
+  .compact .notebookIndex,
+  .compact .profileText {
+    display: none;
+  }
+  .compact .railActions {
+    justify-items: center;
+    padding: 12px 0;
+    gap: 6px;
+  }
+  .compact .compactAction {
+    display: inline-flex;
+  }
+  .compact .library {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .compact .railFoot {
+    flex-direction: column;
+    padding: 10px 0;
+  }
+  .compact button[aria-label] {
+    position: relative;
+  }
+  .compact button[aria-label]:is(:hover, :focus-visible)::after {
+    content: attr(aria-label);
+    position: absolute;
+    inset-inline-start: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 8;
+    pointer-events: none;
+    white-space: nowrap;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+@media (max-width: 900px) {
+  .layout .scrim,
+  .layout .scrim:hover {
+    background: rgb(10 9 10 / 55%);
+  }
+  .rail {
+    display: none;
+  }
+  .rail.open {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 11;
+    width: min(312px, 88vw);
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: rail-arrive 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .railToggle {
+    display: none;
+  }
+  .drawerClose {
+    display: inline-flex;
+  }
+  .rail .noteIndex button {
+    min-height: 44px;
+  }
+  .rail .icon,
+  .editorBar .icon {
+    width: 42px;
+    height: 42px;
+  }
+  .editorBar {
+    padding-inline: 16px;
+  }
+}
+@keyframes rail-arrive {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (max-width: 700px) {
+  .editorBar {
+    padding: 0 12px;
+    min-height: 52px;
+    gap: 4px;
+  }
+  .editorPath {
+    gap: 5px;
+  }
+  .editorPath svg:nth-of-type(2) {
+    display: none;
+  }
+  .app .workspaceHead {
+    padding: 18px 16px 14px;
+    align-items: center;
+  }
+  .app .workspaceHead h1 {
+    font-size: 1.55rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .app .toolbar {
+    padding: 0 12px 10px;
+  }
+  .tools button,
+  .switch button {
+    min-height: 36px;
+  }
+  .editorBar .exportAction {
+    padding: 8px;
+    min-height: 40px;
+  }
+  .editorBar .exportAction span {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .toolbar .tools button span {
+    display: none;
+  }
+  .toolbar .tools button {
+    width: 36px;
+    padding: 6px;
+  }
+  .toolbar .switch button {
+    padding: 6px 9px;
+  }
+  .toolbar .toolRule {
+    margin: 0 1px;
+  }
+  .app .toolbar {
+    gap: 4px;
+  }
+  .editorUtilities .toolRule {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail.open {
+    animation: none;
+    transition: none;
+  }
+}
