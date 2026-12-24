@@ -2,6 +2,13 @@
 
 MindWeave is a private knowledge-map editor for course notes. The React interface lives in `web/src`. Express serves its production build and the same-origin JSON API. Mongoose stores accounts, login sessions and workspaces in MongoDB.
 
+## Studying with MindWeave
+
+- In **New note**, start blank or choose Lecture, Concept or Worked example. The outline is editable and saves with the note.
+- Select a note and choose **Focus on this note** to explore its direct connections. **Show full map** returns to the previous view and zoom.
+- Finish a **Study review** and choose **Tomorrow** or **Next week**. Open the topic from **Review schedule** in your library on any signed-in device. Completing its next review clears the old date so you can choose another.
+- The homepage includes an editable sample notebook and a two-card recall exercise that work before sign-in.
+
 ## Run locally
 
 Use Node 24 LTS or a newer supported release and npm. From the project root:

@@ -55,9 +55,11 @@ Store published snapshots separately from editable workspaces. Serve them throug
 - **After a class pilot**, choose the next investment using observed problems. Frequent conflicting edits justify a comparison-and-recovery view. Repeated requests to revisit older material justify spaced review. Demand for co-editing warrants a permissions and concurrency design before live cursors or presence.
 
 
-## Next semester-sized improvements
+## Topic focus, note templates and scheduled review
 
-| Priority | First release | Engineering scope |
+The three improvements below are implemented. The browser journeys cover switching views, protecting an edited template and opening a scheduled topic from a phone.
+
+| Feature | Student workflow | Implementation |
 | --- | --- | --- |
 | 1. Focus on a topic | Select a note to display it and its direct neighbors. Restore the previous camera when leaving focus mode. | Derive a filtered view from the existing graph in React. Keep the underlying workspace and its saved layout intact. |
 | 2. Note templates | Offer Lecture, Concept and Worked Example in the new-note form. A Worked Example starts with Problem, Steps and Takeaway. | Provide three editable text outlines. Save through the existing note API and preserve blank-note creation. |
@@ -65,4 +67,4 @@ Store published snapshots separately from editable workspaces. Serve them throug
 
 Obsidian's local graph is a precedent for navigating the immediate neighborhood of a note. Its templates show how reusable text can support repeatable capture. [Local graph](https://obsidian.md/help/plugins/graph) · [Templates](https://obsidian.md/help/plugins/templates)
 
-MIT Open Learning summarizes evidence for distributing practice across sessions. The proposed due dates are simple product defaults that students can choose. [Spaced and interleaved practice](https://openlearning.mit.edu/mit-faculty/research-based-learning-findings/spaced-and-interleaved-practice)
+MIT Open Learning summarizes evidence for distributing practice across sessions. Students can choose either interval after a completed review. Dates follow the calendar in the student’s browser time zone. The library lists overdue and upcoming topics in date order. [Spaced and interleaved practice](https://openlearning.mit.edu/mit-faculty/research-based-learning-findings/spaced-and-interleaved-practice)

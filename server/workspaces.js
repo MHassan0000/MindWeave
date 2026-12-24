@@ -2,12 +2,13 @@ import { Router } from "express";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { Workspace, Review, Publication } from "./models.js";
-import { searchNotes, study } from "./study.js";
+import { listReminders, searchNotes, study } from "./study.js";
 import { mapSchema, title, notePositionSchema } from "../shared/map.js";
 import { requireUser, fail } from "./auth.js";
 export const workspaces = Router();
 workspaces.use(requireUser);
 workspaces.get("/search", searchNotes);
+workspaces.get("/reviews", listReminders);
 const project = (w) => ({
   id: String(w._id),
   name: w.name,

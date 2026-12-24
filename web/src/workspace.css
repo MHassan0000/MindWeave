@@ -497,3 +497,44 @@
 .app .toolbar {
   border-bottom: 0;
 }
+
+.focusStrip {
+  padding: 7px clamp(12px, 2vw, 26px);
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+.focusStrip strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focusStrip span {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.focusStrip button {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 12px;
+  min-height: 36px;
+}
+.reviewComplete {
+  background: var(--surface-inset);
+  border-radius: 10px;
+  padding: 16px;
+}
+.reviewComplete p:first-child {
+  color: var(--primary);
+  margin-top: 0;
+}
+.reviewComplete h3 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 460px) {
+  .focusStrip {
+    flex-wrap: wrap;
+  }
+  .focusStrip strong {
+    max-width: 55%;
+  }
+}

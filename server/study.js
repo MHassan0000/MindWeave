@@ -73,6 +73,9 @@ function reviewState(map, review) {
   return {
     topic: review.topic,
     step: review.step,
+    due:
+      review.reminders?.find((item) => item.topic === review.topic)?.due ??
+      null,
     total: review.total,
     remaining: queue.length,
     card: card ? cardFields(card) : null,
@@ -151,12 +154,123 @@ study.post("/review/answer", async (req, res) => {
     row =
       (await Review.findOneAndUpdate(
         { ...key, step },
-        { $set: { queue, step: randomUUID() } },
+        {
+          $set: { queue, step: randomUUID() },
+          ...(!queue.length && { $pull: { reminders: { topic: row.topic } } }),
+        },
         { returnDocument: "after" },
       ).lean()) ?? (await Review.findOne(key).lean());
   }
   res.json(reviewState(map, row));
 });
+// Add calendar days in the student's zone, including across DST and year boundaries.
+export function studyDay(zone, days = 0, now = new Date()) {
+  const timeZone = z.string().min(1).max(100).parse(zone);
+  let parts;
+  try {
+    parts = new Intl.DateTimeFormat("en", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+  } catch {
+    throw fail(400, "Choose a valid time zone.");
+  }
+  const fields = Object.fromEntries(
+    parts.map(({ type, value }) => [type, Number(value)]),
+  );
+  return new Date(Date.UTC(fields.year, fields.month - 1, fields.day + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
+study.put("/review/schedule", async (req, res) => {
+  const { step, days, zone } = z
+    .object({
+      step: z.uuid(),
+      days: z.union([z.literal(1), z.literal(7)]),
+      zone: z.string(),
+    })
+    .parse(req.body);
+  const due = studyDay(zone, days);
+  const filter = { ...reviewKey(req), step };
+  const row = await Review.findOne(filter).lean();
+  if (!row || reviewState(req.studyMap, row).remaining)
+    throw fail(409, "Finish the current review before scheduling it.");
+  const ids = new Set(req.studyMap.notes.map((note) => note.id));
+  if (!ids.has(row.topic)) throw fail(404, "This topic has been deleted.");
+  const reminders = (row.reminders ?? []).filter(
+    (item) => ids.has(item.topic) && item.topic !== row.topic,
+  );
+  reminders.push({ topic: row.topic, due });
+  const saved = await Review.findOneAndUpdate(
+    filter,
+    { $set: { reminders } },
+    { returnDocument: "after" },
+  ).lean();
+  if (!saved) throw fail(409, "Your review changed. Refresh it to continue.");
+  res.json(reviewState(req.studyMap, saved));
+});
+
+export async function listReminders(req, res) {
+  const today = studyDay(req.query.zone);
+  const offset = z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(Number.MAX_SAFE_INTEGER)
+    .default(0)
+    .parse(req.query.offset);
+  const results = await Review.aggregate([
+    { $match: { owner: req.user._id, "reminders.0": { $exists: true } } },
+    {
+      $lookup: {
+        from: Workspace.collection.name,
+        localField: "_id",
+        foreignField: "_id",
+        pipeline: [
+          { $match: { owner: req.user._id } },
+          { $project: { name: 1, "notes.id": 1, "notes.title": 1 } },
+        ],
+        as: "workspace",
+      },
+    },
+    { $unwind: "$workspace" },
+    { $unwind: "$reminders" },
+    {
+      $set: {
+        note: {
+          $filter: {
+            input: "$workspace.notes",
+            as: "note",
+            cond: { $eq: ["$$note.id", "$reminders.topic"] },
+          },
+        },
+      },
+    },
+    { $unwind: "$note" },
+    { $sort: { "reminders.due": 1, _id: 1, "note.id": 1 } },
+    { $skip: offset },
+    { $limit: 21 },
+    {
+      $project: {
+        _id: 0,
+        workspace: { $toString: "$_id" },
+        name: "$workspace.name",
+        topic: "$note.id",
+        title: "$note.title",
+        due: "$reminders.due",
+      },
+    },
+  ]);
+  res.json({
+    today,
+    results: results.slice(0, 20),
+    next: results.length > 20 ? offset + 20 : null,
+  });
+}
+
 study.get("/publication", async (req, res) => {
   res.json(
     edition(

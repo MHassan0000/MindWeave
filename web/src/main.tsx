@@ -136,6 +136,7 @@ function App() {
         <Workspace
           key={id}
           selected={params.get("note")}
+          reviewRequested={params.get("review") === "1"}
           select={(note) =>
             navigate(
               "workspace/" +

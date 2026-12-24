@@ -7,6 +7,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { HomePractice } from "./HomePractice";
 import { starter } from "./data";
 
 const notes = starter().notes;
@@ -140,6 +141,7 @@ export function HomeStudyTools({
           </div>
         </div>
       </section>
+      <HomePractice />
       <section className="homeGuide">
         <div className="homeWrap guideGrid">
           <div>

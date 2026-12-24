@@ -167,7 +167,30 @@ export async function resumeReview(mobile) {
   await button(mobile, "Reveal note").click();
   await button(mobile, "Got it").click();
   await mobile.getByText(/Review complete/).waitFor();
+  await button(mobile, "Tomorrow").click();
+  await mobile.getByText(/Scheduled for/).waitFor();
   await button(mobile, "Close dialog").click();
+  // Open the reminder from a fresh library load and return to the editor.
+  const workspaceUrl = mobile.url();
+  await mobile.goto(new URL("/#/library", workspaceUrl).href);
+  const reminder = mobile
+    .getByRole("region", { name: "Review schedule" })
+    .getByRole("link", { name: /Exam review/ });
+  await reminder.tap();
+  await mobile
+    .getByRole("dialog", { name: "Study review" })
+    .getByText(/Scheduled for/)
+    .waitFor();
+  assert.equal(
+    await mobile
+      .getByLabel("Review topic")
+      .locator("option:checked")
+      .textContent(),
+    "Exam review",
+  );
+  await button(mobile, "Close dialog").click();
+  await mobile.goto(workspaceUrl);
+  await mobile.locator(".noteList").waitFor();
 }
 
 export async function measureCanvas(browser, phone, origin, owner) {

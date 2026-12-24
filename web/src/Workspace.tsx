@@ -6,6 +6,7 @@ import {
   Check,
   ChevronRight,
   Compass,
+  Focus,
   Download,
   FileText,
   LayoutList,
@@ -45,6 +46,7 @@ export function Workspace({
   theme,
   toggleTheme,
   selected,
+  reviewRequested,
   select,
 }: {
   map: MapData;
@@ -55,6 +57,7 @@ export function Workspace({
   theme: "dark" | "light";
   toggleTheme: () => void;
   selected: string | null;
+  reviewRequested: boolean;
   select: (id: string | null) => void;
 }) {
   const [panel, setPanel] = useState("");
@@ -86,6 +89,46 @@ export function Workspace({
     future: [],
   });
   const [focusNode, setFocusNode] = useState(selected);
+  const [anchor, setAnchor] = useState<string | null>(null);
+  const localViewport = useRef<Viewport | null>(null);
+  const priorView = useRef(view);
+  const focusTopic = map.notes.find((n) => n.id === anchor);
+  const displayMap = useMemo(() => {
+    if (!focusTopic) return map;
+    const ids = new Set([focusTopic.id]);
+    for (const { source, target } of map.connections) {
+      if (source === focusTopic.id) ids.add(target);
+      if (target === focusTopic.id) ids.add(source);
+    }
+    return {
+      ...map,
+      notes: map.notes.filter((n) => ids.has(n.id)),
+      connections: map.connections.filter(
+        (e) => ids.has(e.source) && ids.has(e.target),
+      ),
+    };
+  }, [map, focusTopic]);
+  function leaveFocus() {
+    setAnchor(null);
+    setFocusNode(null);
+    setView(priorView.current);
+  }
+  useEffect(() => {
+    if (
+      anchor &&
+      (!focusTopic ||
+        (selected && !displayMap.notes.some((n) => n.id === selected)))
+    )
+      leaveFocus();
+  }, [anchor, focusTopic, selected, displayMap]);
+  function focusOn(id: string) {
+    if (!anchor) priorView.current = view;
+    localViewport.current = null;
+    setFocusNode(null);
+    setAnchor(id);
+    setView("graph");
+    if (window.matchMedia("(max-width: 700px)").matches) closeInspector();
+  }
   const previousSelection = useRef(selected);
   useEffect(() => {
     if (selected !== previousSelection.current) setFocusNode(selected);
@@ -100,6 +143,14 @@ export function Workspace({
   const note = map.notes.find((n) => n.id === selected);
   function closePanel() {
     setPanel("");
+    if (reviewRequested) {
+      const url = new URL(location.href);
+      const [path, query] = url.hash.split("?");
+      const params = new URLSearchParams(query);
+      params.delete("review");
+      url.hash = path + (params.size ? "?" + params : "");
+      location.replace(url.href);
+    }
   }
   function closeInspector() {
     select(null);
@@ -114,7 +165,7 @@ export function Workspace({
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (panel || editing) return;
+      if (panel || reviewRequested || editing) return;
       if (
         (e.ctrlKey || e.metaKey) &&
         !e.altKey &&
@@ -135,6 +186,7 @@ export function Workspace({
           return;
         }
         if (selected) closeInspector();
+        else if (anchor) leaveFocus();
       }
     }
     window.addEventListener("keydown", key);
@@ -256,7 +308,7 @@ export function Workspace({
   const visible = useMemo(
     () =>
       new Set(
-        map.notes
+        displayMap.notes
           .filter(
             (n) =>
               (!tag ||
@@ -267,10 +319,12 @@ export function Workspace({
           )
           .map((n) => n.id),
       ),
-    [query, tag, map.notes],
+    [query, tag, displayMap.notes],
   );
   const tags = [
-    ...new Set(map.notes.flatMap((n) => n.tags.map((t) => t.toLowerCase()))),
+    ...new Set(
+      displayMap.notes.flatMap((n) => n.tags.map((t) => t.toLowerCase())),
+    ),
   ];
   async function logout() {
     if (lock.current) return;
@@ -292,7 +346,7 @@ export function Workspace({
           />
         )}
         <WorkspaceSidebar
-          notes={map.notes}
+          notes={displayMap.notes}
           tags={tags}
           visible={visible}
           selected={selected}
@@ -303,7 +357,7 @@ export function Workspace({
           setTag={setTag}
           open={rail}
           show={showRail}
-          editing={!!panel || !!editing}
+          editing={!!panel || reviewRequested || !!editing}
           blocked={blocked}
           busy={busy}
           select={selectNote}
@@ -467,6 +521,17 @@ export function Workspace({
               )}
             </div>
           )}
+          {focusTopic && (
+            <div className="focusStrip">
+              <Focus aria-hidden="true" />
+              <strong>{focusTopic.title}</strong>
+              <span>
+                {displayMap.notes.length - 1} linked{" "}
+                {displayMap.notes.length === 2 ? "note" : "notes"}
+              </span>
+              <button onClick={leaveFocus}>Show full map</button>
+            </div>
+          )}
           {(query || tag) && (
             <div className="filterStatus">
               {visible.size} matching notes
@@ -499,7 +564,8 @@ export function Workspace({
                 </div>
               ) : view === "graph" ? (
                 <Graph
-                  map={map}
+                  key={focusTopic ? "topic:" + focusTopic.id : "full"}
+                  map={displayMap}
                   active={selected}
                   visible={visible}
                   focusNode={focusNode}
@@ -511,14 +577,16 @@ export function Workspace({
                   }}
                   disabled={busy || !!failed}
                   move={moveNotes}
-                  initialViewport={viewport.current}
+                  initialViewport={
+                    focusTopic ? localViewport.current : viewport.current
+                  }
                   onViewportChange={(next) => {
-                    viewport.current = next;
+                    (focusTopic ? localViewport : viewport).current = next;
                   }}
                 />
               ) : (
                 <div className="noteList">
-                  {map.notes
+                  {displayMap.notes
                     .filter((n) => visible.has(n.id))
                     .map((n) => (
                       <button
@@ -547,6 +615,8 @@ export function Workspace({
                 close={closeInspector}
                 navigationOpen={rail}
                 edit={() => edit(note)}
+                focus={() => focusOn(note.id)}
+                focused={anchor === note.id}
                 review={() => setPanel("review")}
                 disabled={blocked}
                 select={selectNote}
@@ -626,7 +696,7 @@ export function Workspace({
           </form>
         </Dialog>
       )}
-      {panel === "review" && (
+      {(panel === "review" || reviewRequested) && (
         <ReviewDialog map={savedMap} topic={selected} close={closePanel} />
       )}
       {panel === "share" && <ShareDialog map={savedMap} close={closePanel} />}

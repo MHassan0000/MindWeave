@@ -21,6 +21,7 @@ import {
   type MapData,
   type Summary,
 } from "./data";
+import { LibraryReviews } from "./LibraryReviews";
 import { LibrarySearch } from "./LibrarySearch";
 
 export function Dialog({
@@ -299,6 +300,7 @@ export function Library({
           </span>
         )}
       </header>
+      {loaded && <LibraryReviews key={rows.map((r) => r.id).join(",")} />}
       <LibrarySearch initialQuery={initialQuery} />
       <fieldset disabled={busy}>
         <div className="libraryRows">

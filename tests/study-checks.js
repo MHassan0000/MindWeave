@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { Publication, Workspace } from "../server/models.js";
+import { studyDay } from "../server/study.js";
+import { Publication, Workspace, Review } from "../server/models.js";
 
 export function fullMap(index) {
   const notes = Array.from({ length: 500 }, (_, i) => ({
@@ -99,6 +100,7 @@ export async function studyChecks({ owner, other, device, guest, sample }) {
       .map((n) => ({ ...n, title: "Edited after publishing" })),
     connections: [],
   };
+  solo.notes.push({ ...solo.notes[0], id: "lab", title: "Lab notes" });
   assert.equal((await owner.write("put", path, solo)).status, 200);
   assert.deepEqual((await guest.get(url)).body, publicCopy.body);
   const remaining = (await device.get(study + "/review")).body;
@@ -114,11 +116,103 @@ export async function studyChecks({ owner, other, device, guest, sample }) {
     ).body.card,
     null,
   );
+  const completed = (await device.get(study + "/review")).body;
+  const schedule = { step: completed.step, days: 1, zone: "Asia/Karachi" };
+  const list = "/workspaces/reviews?zone=Asia%2FKarachi";
+  assert.equal(
+    studyDay("America/New_York", 1, new Date("2026-03-08T04:45:00Z")),
+    "2026-03-08",
+  );
+  assert.equal(
+    studyDay("Pacific/Auckland", 7, new Date("2026-12-31T12:00:00Z")),
+    "2027-01-08",
+  );
+  await guest.get(list).expect(401);
+  assert.equal(
+    (await other.write("put", study + "/review/schedule", schedule)).status,
+    404,
+  );
+  assert.equal(
+    (await write("put", "/review/schedule", { ...schedule, zone: "invalid" }))
+      .status,
+    400,
+  );
+  assert.equal(
+    (
+      await write("put", "/review/schedule", {
+        ...schedule,
+        step: remaining.step,
+      })
+    ).status,
+    409,
+  );
+  const due = studyDay(schedule.zone, 7);
+  for (const days of [1, 7, 7]) {
+    const saved = await write("put", "/review/schedule", { ...schedule, days });
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    assert.equal(saved.body.due, studyDay(schedule.zone, days));
+  }
+  assert.deepEqual((await device.get(list).expect(200)).body.results, [
+    {
+      workspace: workspace.id,
+      name: workspace.name,
+      topic: "dom",
+      title: "Edited after publishing",
+      due,
+    },
+  ]);
+  assert.deepEqual((await other.get(list)).body.results, []);
+  const lab = (
+    await write("post", "/review", { topic: "lab", previous: completed.step })
+  ).body;
+  const labDone = (
+    await write("post", "/review/answer", {
+      step: lab.step,
+      card: "lab",
+      answer: "got-it",
+    })
+  ).body;
+  assert.equal(
+    (
+      await write("put", "/review/schedule", {
+        ...schedule,
+        step: labDone.step,
+      })
+    ).status,
+    200,
+  );
+  assert.deepEqual(
+    (await device.get(list)).body.results.map((r) => r.topic),
+    ["lab", "dom"],
+  );
   const single = await write("post", "/review", {
     topic: "dom",
     previous: (await device.get(study + "/review")).body.step,
   });
   assert.equal(single.body.total, 1);
+  assert.equal(
+    (
+      await write("put", "/review/schedule", {
+        ...schedule,
+        step: single.body.step,
+      })
+    ).status,
+    409,
+  );
+  await write("post", "/review/answer", {
+    step: single.body.step,
+    card: "dom",
+    answer: "got-it",
+  });
+  assert.deepEqual(
+    (await device.get(list)).body.results.map((r) => r.topic),
+    ["lab"],
+  );
+  await Review.updateOne(
+    { _id: workspace.id },
+    { $set: { reminders: [{ topic: "deleted-topic", due }] } },
+  );
+  assert.deepEqual((await device.get(list)).body.results, []);
   assert.equal(
     (
       await write("put", "/publication", {

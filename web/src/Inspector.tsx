@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   FilePenLine,
+  Focus,
   Link2,
   ArrowUpRight,
   Unlink,
@@ -11,6 +12,7 @@ import {
 import type { MapData, Note } from "./data";
 import { NoteIcon, tone } from "./Graph";
 import { Dialog } from "./Dialogs";
+import { templates, outline } from "./noteTemplates";
 import { useDrawer } from "./useDrawer";
 export function Inspector({
   note,
@@ -18,6 +20,8 @@ export function Inspector({
   close,
   edit,
   review,
+  focus,
+  focused,
   disabled,
   navigationOpen,
   select,
@@ -30,6 +34,8 @@ export function Inspector({
   close: () => void;
   edit: () => void;
   review: () => void;
+  focus: () => void;
+  focused: boolean;
   disabled: boolean;
   navigationOpen: boolean;
   select: (id: string) => void;
@@ -74,6 +80,10 @@ export function Inspector({
         <button disabled={disabled} onClick={edit}>
           <FilePenLine />
           Edit note
+        </button>
+        <button onClick={focus} disabled={disabled || focused}>
+          <Focus />
+          {focused ? "Focused on this note" : "Focus on this note"}
         </button>
         <button disabled={disabled} onClick={review}>
           <Link2 />
@@ -141,6 +151,8 @@ export function NoteForm({
     [tags, setTags] = useState(note.tags.join(", ")),
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState("");
+  const bodyLabel = useId();
+  const [template, setTemplate] = useState("");
   const dirty =
     title !== note.title ||
     body !== note.content ||
@@ -190,9 +202,37 @@ export function NoteForm({
             onChange={(e) => setTitle(e.target.value)}
           />
         </label>
+        {!note.title && (
+          <label>
+            Note template
+            <select
+              value={template}
+              disabled={busy}
+              onChange={(e) => {
+                const next = e.target.value;
+                if (
+                  body.trim() &&
+                  body !== outline(template) &&
+                  !confirm(
+                    "Replace the text in this note with the selected outline?",
+                  )
+                )
+                  return;
+                setTemplate(next);
+                setBody(outline(next));
+              }}
+            >
+              <option value="">Blank note</option>
+              {templates.map((t) => (
+                <option key={t.name}>{t.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
-          Note
+          <span id={bodyLabel}>Note</span>
           <textarea
+            aria-labelledby={bodyLabel}
             rows={7}
             maxLength={10000}
             value={body}

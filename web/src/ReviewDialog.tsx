@@ -3,7 +3,10 @@ import { BookOpenCheck, RotateCcw, Check } from "lucide-react";
 import { Dialog } from "./Dialogs";
 import { api, type MapData, type Note } from "./data";
 
+import { prettyStudyDate, studentZone } from "./reviewDates";
+
 type Progress = {
+  due: string | null;
   topic: string;
   step: string;
   total: number;
@@ -70,6 +73,26 @@ export function ReviewDialog({
       setBusy(false);
     }
   }
+  async function schedule(days: 1 | 7) {
+    if (!progress || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      setProgress(
+        await api<Progress>(path + "/schedule", "PUT", {
+          step: progress.step,
+          days,
+          zone: studentZone(),
+        }),
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
   return (
     <Dialog title="Study review" close={close}>
       {error && (
@@ -123,10 +146,32 @@ export function ReviewDialog({
             </section>
           ) : (
             progress && (
-              <p role="status">
-                <BookOpenCheck /> Review complete. You’ve reached the end of
-                this topic.
-              </p>
+              <section className="reviewComplete">
+                <p role="status">
+                  <BookOpenCheck /> Review complete.
+                </p>
+                {map.notes.some((n) => n.id === progress.topic) && (
+                  <>
+                    <h3>
+                      Revisit{" "}
+                      {map.notes.find((n) => n.id === progress.topic)?.title}
+                    </h3>
+                    <p aria-live="polite">
+                      {progress.due
+                        ? "Scheduled for " + prettyStudyDate(progress.due) + "."
+                        : "Choose when this topic returns to your library’s review list."}
+                    </p>
+                    <div className="actions">
+                      <button disabled={busy} onClick={() => schedule(1)}>
+                        Tomorrow
+                      </button>
+                      <button disabled={busy} onClick={() => schedule(7)}>
+                        Next week
+                      </button>
+                    </div>
+                  </>
+                )}
+              </section>
             )
           )}
           {map.notes.length ? (

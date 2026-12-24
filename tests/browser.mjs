@@ -96,6 +96,25 @@ try {
   await page.locator(".finderEmpty").waitFor();
   await page.getByRole("button", { name: "Clear notebook search" }).click();
   assert.equal(await page.locator(".finderResult").count(), 7);
+  const sampleEditor = page.getByRole("region", {
+    name: /three ways to write/,
+  });
+  await sampleEditor.getByLabel("Problem").fill("What is my course grade?");
+  await sampleEditor
+    .getByRole("button", { name: "Lecture", exact: true })
+    .click();
+  await sampleEditor.getByLabel("Key idea").waitFor();
+  await sampleEditor.getByRole("button", { name: "Worked example" }).click();
+  assert.equal(
+    await sampleEditor.getByLabel("Problem").inputValue(),
+    "What is my course grade?",
+  );
+  for (const action of ["Try again later", "Remembered", "Remembered"]) {
+    await page.getByRole("button", { name: "Reveal answer" }).click();
+    await page.getByRole("button", { name: action, exact: true }).click();
+  }
+  await page.getByText("Both connections recalled.").waitFor();
+  await page.getByRole("button", { name: "Repeat practice" }).click();
   await page.getByText("Can I take my notes with me?", { exact: true }).click();
   await page.locator(".guideQuestions details[open] p").waitFor();
   assert.equal(
@@ -234,6 +253,35 @@ try {
     .waitFor();
   assert.ok(Math.abs((await notePosition()).x - savedPosition.x) < 0.01);
   await historyJourney(page, workspaceUrl, initialPosition, savedPosition);
+  await domNote.locator(".graphCard").click();
+  const beforeFocus = await camera();
+  await page.getByRole("button", { name: "Focus on this note" }).click();
+  const ids = new Set([
+    "dom",
+    ...movedMap.connections
+      .filter((e) => e.source === "dom" || e.target === "dom")
+      .map((e) => (e.source === "dom" ? e.target : e.source)),
+  ]);
+  await page.waitForFunction(
+    (expected) =>
+      document.querySelectorAll(".react-flow__node").length === expected,
+    ids.size,
+  );
+  assert.deepEqual(
+    new Set(
+      await page
+        .locator(".react-flow__node")
+        .evaluateAll((nodes) => nodes.map((n) => n.dataset.id)),
+    ),
+    ids,
+  );
+  await page.getByRole("button", { name: "Show full map" }).click();
+  await page.waitForFunction(
+    (total) => document.querySelectorAll(".react-flow__node").length === total,
+    movedMap.notes.length,
+  );
+  assert.equal(await camera(), beforeFocus);
+  await page.getByRole("button", { name: "Close note details" }).click();
   const beforeZoom = await camera();
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
   await page.waitForFunction(
@@ -275,6 +323,13 @@ try {
   ).notes.find((note) => note.id === "dom");
   assert.ok(Math.abs(savedPosition.x - unsavedPosition.x) < 0.01);
   await page.getByRole("button", { name: "New note", exact: true }).click();
+  await page.getByLabel("Note template").selectOption("Worked example");
+  const draft = page.getByLabel("Note", { exact: true });
+  assert.match(await draft.inputValue(), /Problem\n\nSteps\n\nTakeaway/);
+  await draft.fill("My edited outline");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByLabel("Note template").selectOption("Lecture");
+  assert.equal(await draft.inputValue(), "My edited outline");
   await page.getByLabel("Title", { exact: true }).fill("Exam review");
   await page
     .getByLabel("Note", { exact: true })
@@ -336,6 +391,13 @@ try {
   await mobile.getByRole("button", { name: "Switch to dark mode" }).tap();
   assert.equal(await mobile.locator("html").getAttribute("data-theme"), "dark");
   await mobile.evaluate(() => document.fonts.ready);
+  assert.ok(
+    await mobile.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await mobile.getByRole("button", { name: "Reveal answer" }).tap();
+  await mobile.getByRole("button", { name: "Remembered" }).tap();
   await mobile.goto(workspaceUrl);
   await mobile.getByLabel("Email address").fill("browser@example.test");
   const mobilePassword = mobile.getByLabel("Password", { exact: true });

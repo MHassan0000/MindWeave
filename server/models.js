@@ -52,17 +52,23 @@ const throttle = new Schema({
 export const Throttle = model("Throttle", throttle);
 
 // Each workspace has at most one active study queue and one published edition.
-export const Review = model(
-  "Review",
-  new Schema({
-    _id: Schema.Types.ObjectId,
-    owner: { type: Schema.Types.ObjectId, required: true },
-    topic: String,
-    queue: [String],
-    total: Number,
-    step: String,
-  }),
+const reviewSchema = new Schema({
+  _id: Schema.Types.ObjectId,
+  owner: { type: Schema.Types.ObjectId, required: true },
+  topic: String,
+  queue: [String],
+  total: Number,
+  step: String,
+  reminders: {
+    type: [new Schema({ topic: String, due: String }, { _id: false })],
+    default: undefined,
+  },
+});
+reviewSchema.index(
+  { owner: 1 },
+  { partialFilterExpression: { "reminders.0": { $exists: true } } },
 );
+export const Review = model("Review", reviewSchema);
 export const Publication = model(
   "Publication",
   new Schema({
