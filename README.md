@@ -11,7 +11,7 @@ MindWeave is a private knowledge-map editor for course notes. The React interfac
 
 ## Run locally
 
-Use Node 24 LTS or a newer supported release and npm. From the project root:
+Use Node 24.x and npm. From the project root run
 
 ```sh
 npm ci
@@ -73,5 +73,3 @@ Run `npm run test:browser` after the build for the desktop and mobile browser jo
 The function initializes Express on first request, shares its initialization promise across concurrent requests, and reuses the connection pool. The Vercel CDN serves the web build. See [Vercel Node.js functions](https://vercel.com/docs/functions/runtimes/node-js) and [project configuration](https://vercel.com/docs/project-configuration/vercel-json).
 
 Use `GET /api/live` for process checks and `GET /api/ready` for database checks. Enable managed database backups and test restoration in an isolated database. Before enabling public traffic, verify a real email round trip, session cookies behind the deployed proxy, cross-device persistence, and restore/rollback using the deployment's credentials. Keep the prior service build available for rollback.
-
-See the [feature roadmap](docs/roadmap.md) for the next releases and their acceptance checks. The [original semester migration plan](docs/archive/full-stack-plan.md) is archived for reference.

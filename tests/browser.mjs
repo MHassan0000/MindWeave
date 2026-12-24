@@ -56,6 +56,26 @@ try {
   await page.getByRole("heading", { name: "Think in connections." }).waitFor();
   const root = page.locator("html");
   assert.equal(await root.getAttribute("data-theme"), "dark");
+  const background = (selector) =>
+    page
+      .locator(selector)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.equal(await background(".home"), "rgb(11, 11, 12)");
+  assert.equal(await background(".demoWindow"), "rgb(21, 21, 23)");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(
+    await page
+      .locator(".atlasPreview")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.equal(
+    await page
+      .locator(".atlasPreview")
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "preview-settle",
+  );
   await page.getByRole("button", { name: "Switch to light mode" }).click();
   await page.getByRole("button", { name: "Switch to dark mode" }).waitFor();
   await page.locator(".atlasPreview .miniNode[aria-pressed=true]").waitFor();
@@ -72,6 +92,7 @@ try {
       .evaluate((home) => getComputedStyle(home).backgroundColor),
     "rgb(243, 246, 239)",
   );
+  assert.equal(await background(".demoWindow"), "rgb(224, 237, 200)");
   await page.reload();
   await page.getByRole("button", { name: "Switch to dark mode" }).waitFor();
   assert.equal(await root.getAttribute("data-theme"), "light");

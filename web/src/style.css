@@ -1,17 +1,17 @@
 :root {
   font-family: var(--display);
   color-scheme: dark;
-  --ink: #eff4ed;
-  --muted: #a6b3ac;
-  --line: #344139;
-  --paper: #171e1a;
-  --rail: #121915;
-  --canvas: #0c110e;
-  --primary: #c9f277;
-  --inverse: #142016;
-  --soft: #27342b;
-  --wire: #768b79;
-  --dot: #37473b;
+  --ink: #f3f2f0;
+  --muted: #b1b1b6;
+  --line: #343437;
+  --paper: #19191b;
+  --rail: #111113;
+  --canvas: #0b0b0c;
+  --primary: #e7e6e2;
+  --inverse: #161617;
+  --soft: #29292c;
+  --wire: #848488;
+  --dot: #434347;
   --danger: #ffa69c;
   --display: "Poppins", system-ui, sans-serif;
 }
@@ -933,6 +933,35 @@ fieldset {
   }
   .topRight {
     gap: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  .studyCard .noteText,
+  .reviewComplete,
+  .focusStrip {
+    animation: panel-arrival 170ms cubic-bezier(0.22, 0.7, 0.3, 1);
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-arrival 140ms ease-out;
+  }
+  @keyframes panel-arrival {
+    from {
+      opacity: 0.55;
+      translate: 0 5px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes backdrop-arrival {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {

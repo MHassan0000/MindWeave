@@ -23,7 +23,3 @@ For an individual map, export its JSON from the workspace toolbar. In an isolate
 For a database recovery drill on an Atlas tier with backups, restore the desired snapshot to a dedicated recovery cluster. Point an isolated preview at that cluster and verify the workspace using its owner account. Record the snapshot time and the time until verification succeeds. Keep the recovery environment private because restored accounts and shared editions may still exist. [Atlas snapshot restore](https://www.mongodb.com/docs/atlas/backup/cloud-backup/restore-from-snapshot/)
 
 For an application rollback, select the previous healthy production deployment in the Vercel project's **Instant Rollback** dialog and confirm the production domain. Then check readiness, sign-in and an existing workspace. Database records persist through a code rollback. A build predating sharing cannot serve published sheets. [Vercel rollback procedure](https://vercel.com/docs/instant-rollback)
-
-## Class pilot
-
-Ask three students to find a note from another course, recover an accidental deletion and review five notes across two devices. Record task completion and points of hesitation with their consent. Use those observations and actual edit-conflict counts to prioritize comparison tools, scheduled review or collaborative editing.

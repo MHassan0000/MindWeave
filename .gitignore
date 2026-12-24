@@ -1,7 +1,7 @@
-.env.local
+.env*
 node_modules/
 dist/
 .local/
-.impeccable/review/
+.impeccable/
 *.log
 .vercel/

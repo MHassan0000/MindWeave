@@ -33,7 +33,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "light" ? "#f3f6ef" : "#0c110e");
+    ?.setAttribute("content", theme === "light" ? "#f3f6ef" : "#0b0b0c");
 }
 const initialTheme = readTheme();
 applyTheme(initialTheme);
