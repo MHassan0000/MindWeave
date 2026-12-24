@@ -163,8 +163,7 @@ function Canvas({
     });
   }, [active, model, setNodes]);
   const edges = useMemo(() => {
-    // React Flow anchors edges to live nodes during a drag. Choose new handle
-    // directions on drop so moving one card does not rebuild every edge per frame.
+    // Lines follow the notes while dragging. Recalculate their endpoints on drop.
     const positions = new Map(map.notes.map((note) => [note.id, note]));
     return map.connections.map((e) => {
       const from = positions.get(e.source),

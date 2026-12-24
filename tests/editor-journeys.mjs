@@ -116,7 +116,6 @@ export async function studyJourney(page, workspaceUrl, browser) {
   await sheet.getByRole("alert").filter({ hasText: "unavailable" }).waitFor();
   await guest.close();
   await button(page, "Close dialog").click();
-  // Open the same saved search result after another editor deletes its note.
   const selected = new URLSearchParams(page.url().split("?")[1]).get("note");
   const other = await page.context().newPage();
   await other.goto(page.url());
@@ -132,7 +131,7 @@ export async function studyJourney(page, workspaceUrl, browser) {
   await other
     .getByRole("button", { name: "Exam review", exact: true })
     .waitFor();
-  // A stale tab cannot overwrite a newer layout. A reload clears its undo stack.
+  // Both tabs edit the same map revision.
   await page.reload();
   await page
     .locator(".inspector h2")
@@ -170,7 +169,6 @@ export async function resumeReview(mobile) {
   await button(mobile, "Tomorrow").click();
   await mobile.getByText(/Scheduled for/).waitFor();
   await button(mobile, "Close dialog").click();
-  // Open the reminder from a fresh library load and return to the editor.
   const workspaceUrl = mobile.url();
   await mobile.goto(new URL("/#/library", workspaceUrl).href);
   const reminder = mobile

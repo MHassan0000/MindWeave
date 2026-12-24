@@ -51,7 +51,6 @@ const throttle = new Schema({
 });
 export const Throttle = model("Throttle", throttle);
 
-// Each workspace has at most one active study queue and one published edition.
 const reviewSchema = new Schema({
   _id: Schema.Types.ObjectId,
   owner: { type: Schema.Types.ObjectId, required: true },

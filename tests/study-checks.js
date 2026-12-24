@@ -274,7 +274,7 @@ export async function measureLibrary(owner, userId) {
   const second = (await owner.get(url + "&offset=20").expect(200)).body;
   assert.notEqual(first.results[0].note, second.results[0].note);
   const timings = [];
-  // A miss scans every embedded note. Include first-page hits and misses.
+  // A search with no matches has to check every note.
   for (let i = 0; i < 20; i++) {
     const start = performance.now();
     await owner

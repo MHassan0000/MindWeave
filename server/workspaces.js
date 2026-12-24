@@ -117,7 +117,7 @@ workspaces.patch("/:id", async (req, res) => {
     changes["notes." + index + ".x"] = x;
     changes["notes." + index + ".y"] = y;
   }
-  // Longer coordinates still count toward the portable map's size limit.
+  // Moving notes can change the size of the exported map.
   mapSchema.parse(row);
   const result = await Workspace.updateOne(filter, {
     $set: changes,

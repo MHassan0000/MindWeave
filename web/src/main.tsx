@@ -122,7 +122,7 @@ function App() {
     try {
       localStorage.setItem(themeKey, next);
     } catch {
-      // The current tab can still switch themes when storage is unavailable.
+      // Use the theme for this tab if saving fails.
     }
   }
   const privatePage = route === "workspace" || route === "library";

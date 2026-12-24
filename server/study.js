@@ -163,7 +163,7 @@ study.post("/review/answer", async (req, res) => {
   }
   res.json(reviewState(map, row));
 });
-// Add calendar days in the student's zone, including across DST and year boundaries.
+// A review is due on a local date, even when the clocks change.
 export function studyDay(zone, days = 0, now = new Date()) {
   const timeZone = z.string().min(1).max(100).parse(zone);
   let parts;

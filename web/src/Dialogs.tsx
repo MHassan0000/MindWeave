@@ -254,7 +254,6 @@ export function Library({
     [err, error] = useState(""),
     [busy, setBusy] = useState(false),
     [preview, setPreview] = useState<MapData | null>(null);
-  // Offer an opt-in migration only to people who used an earlier release.
   const [previousMap] = useState(() => {
     try {
       return window.localStorage.getItem("mindweave.workspace.v1");

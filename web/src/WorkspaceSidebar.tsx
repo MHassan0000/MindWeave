@@ -74,7 +74,7 @@ export function WorkspaceSidebar({
     try {
       localStorage.setItem(preference, next ? "1" : "0");
     } catch {
-      /* The rail still works without storage. */
+      // Use the sidebar setting for this tab if saving fails.
     }
   }
   function findNote() {

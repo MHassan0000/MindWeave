@@ -265,7 +265,6 @@ test(
     const shared = (await second.get(route).expect(200)).body;
     assert.equal(shared.revision, 1);
     assert.equal(shared.notes.length, 7);
-    // Restore a portable backup into a separate owner's empty library.
     const backup = mapSchema.parse(shared);
     const recovered = await b.write("post", "/workspaces/import", backup);
     assert.equal(recovered.status, 200);

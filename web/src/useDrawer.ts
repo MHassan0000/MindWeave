@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 
-/** Keep keyboard and screen-reader navigation inside an open small-screen drawer. */
 export function useDrawer<T extends HTMLElement>(
   active: boolean,
   breakpoint: string,
