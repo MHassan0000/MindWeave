@@ -1,33 +1,33 @@
 :root {
   font-family: var(--display);
   color-scheme: dark;
-  --ink: #f3f1ee;
-  --muted: #aba8a5;
-  --line: #333235;
-  --paper: #121214;
-  --rail: #101012;
-  --canvas: #0c0c0d;
-  --primary: #ffc39b;
-  --inverse: #21160e;
-  --soft: #292729;
-  --wire: #81766f;
-  --dot: #383638;
+  --ink: #eff4ed;
+  --muted: #a6b3ac;
+  --line: #344139;
+  --paper: #171e1a;
+  --rail: #121915;
+  --canvas: #0c110e;
+  --primary: #c9f277;
+  --inverse: #142016;
+  --soft: #27342b;
+  --wire: #768b79;
+  --dot: #37473b;
   --danger: #ffa69c;
   --display: "Poppins", system-ui, sans-serif;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --ink: #251d19;
-  --muted: #62564f;
-  --line: #d9ccc1;
-  --paper: #fffcf7;
-  --rail: #f2ebe3;
-  --canvas: #f8f4ee;
-  --primary: #854321;
-  --inverse: #fff9f3;
-  --soft: #ebdfd4;
-  --wire: #94735e;
-  --dot: #cfbfb2;
+  --ink: #19281f;
+  --muted: #506256;
+  --line: #c9d4ca;
+  --paper: #fcfdf9;
+  --rail: #e9efe5;
+  --canvas: #f3f6ef;
+  --primary: #315b36;
+  --inverse: #fffef7;
+  --soft: #dfe9d9;
+  --wire: #718a74;
+  --dot: #c4d0be;
   --danger: #9e302c;
 }
 * {
@@ -179,7 +179,10 @@ small {
   flex: 1;
   min-height: 0;
 }
-.related h3 small { color: var(--muted); font-size: 12px; }
+.related h3 small {
+  color: var(--muted);
+  font-size: 12px;
+}
 .search {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -461,7 +464,6 @@ h1 {
     min-width: 34px;
     min-height: 36px;
   }
-
 }
 .workbody {
   display: flex;
@@ -499,11 +501,11 @@ h1 {
 .graphCard {
   position: relative;
   width: 232px;
-  min-height: 136px;
+  min-height: 132px;
   padding: 15px 18px 12px;
   background: var(--card);
   border: 1.5px solid var(--rim);
-  border-radius: 13px;
+  border-radius: 9px;
   color: var(--cardink);
   box-shadow: 0 3px 8px #2135240b;
   cursor: grab;
@@ -547,16 +549,38 @@ h1 {
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.graphCard footer {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  justify-content: flex-end;
-  margin-top: 8px;
+.graphCard {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
 }
-.graphCard footer svg {
-  width: 13px;
+.graphCard .cardMeta {
+  justify-content: space-between;
+}
+.cardTag,
+.edgeCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cardTag {
+  background: var(--card);
+  color: var(--cardink);
+  padding: 4px 7px;
+  border-radius: 4px;
+  max-width: 85%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.edgeCount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.edgeCount svg {
+  width: 12px;
+}
+.graphCard p {
+  color: var(--muted);
 }
 .graphCard .react-flow__handle {
   background: var(--rim);

@@ -313,11 +313,11 @@ export function Library({
               >
                 <span className="courseIcon">
                   <FolderOpen />
+                  {r.noteCount} {r.noteCount === 1 ? "note" : "notes"}
                 </span>
                 <span>
                   <strong>{r.name}</strong>
                   <small>
-                    {r.noteCount} {r.noteCount === 1 ? "note" : "notes"} ·
                     Updated{" "}
                     <time dateTime={r.updatedAt}>
                       {new Date(r.updatedAt).toLocaleDateString(undefined, {

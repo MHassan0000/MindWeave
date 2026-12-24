@@ -275,12 +275,14 @@
   padding: 7px 10px;
 }
 .app .workspaceHead h1 {
-  font-size: 2rem;
-  line-height: 1.17;
+  font:
+    500 2.35rem/1.12 "Newsreader",
+    Georgia,
+    serif;
   letter-spacing: -0.04em;
 }
 .workspaceHead {
-  padding: 24px 28px 20px;
+  padding: 24px 28px 18px;
 }
 .app .toolbar {
   padding-inline: 28px;
@@ -471,4 +473,27 @@
     animation: none;
     transition: none;
   }
+}
+
+.app .toolbar .switch {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  gap: 4px;
+}
+.app .toolbar .switch button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+.app .workspaceHead,
+.app .toolbar {
+  background: var(--paper);
+}
+.app .surface {
+  border-top: 1px solid var(--line);
+}
+.app .toolbar {
+  border-bottom: 0;
 }

@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><g fill="none" stroke="#ffc39b" stroke-width="2.3" stroke-linejoin="round"><path d="M3 24 14 9c2-3 5-3 7 0l3 4-12 17c-2 3-5 3-7 0z"/><path d="m15 24 12-16c2-3 5-3 7 0l3 5-12 17c-2 3-5 3-7 0z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="MindWeave">
+  <rect x="1" y="1" width="46" height="46" rx="12" fill="#c9f277"/>
+  <path fill="#17251d" d="M7 34V15l7-4 10 13 10-13 7 4v19l-7 4V23L24 36 14 23v15z"/>
+  <path fill="#466644" d="m14 11 10 13-4.4 5.8L14 23zm20 0 7 4-7 8z"/>
+</svg>

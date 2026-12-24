@@ -53,3 +53,16 @@ Store published snapshots separately from editable workspaces. Serve them throug
 - **With every milestone**, run the production build, API suite and desktop/mobile browser journeys. Add coverage for the milestone's release check, keyboard use, both themes and the existing version 1 JSON import/export contract.
 - **At the current map limits**, measure opening, dragging and saving a 500-note, 2,000-link fixture. Track request size, save latency and conflict frequency before changing the whole-map write API. If individual moves are expensive, introduce revision-checked move operations first and retain the existing import format.
 - **After a class pilot**, choose the next investment using observed problems. Frequent conflicting edits justify a comparison-and-recovery view. Repeated requests to revisit older material justify spaced review. Demand for co-editing warrants a permissions and concurrency design before live cursors or presence.
+
+
+## Next semester-sized improvements
+
+| Priority | First release | Engineering scope |
+| --- | --- | --- |
+| 1. Focus on a topic | Select a note to display it and its direct neighbors. Restore the previous camera when leaving focus mode. | Derive a filtered view from the existing graph in React. Keep the underlying workspace and its saved layout intact. |
+| 2. Note templates | Offer Lecture, Concept and Worked Example in the new-note form. A Worked Example starts with Problem, Steps and Takeaway. | Provide three editable text outlines. Save through the existing note API and preserve blank-note creation. |
+| 3. Review later | After a review, let the student choose Tomorrow or Next week. Show due topics in the library. | Store a due date with private study progress. Start with an in-app queue and handle deleted topics and time zones. |
+
+Obsidian's local graph is a precedent for navigating the immediate neighborhood of a note. Its templates show how reusable text can support repeatable capture. [Local graph](https://obsidian.md/help/plugins/graph) · [Templates](https://obsidian.md/help/plugins/templates)
+
+MIT Open Learning summarizes evidence for distributing practice across sessions. The proposed due dates are simple product defaults that students can choose. [Spaced and interleaved practice](https://openlearning.mit.edu/mit-faculty/research-based-learning-findings/spaced-and-interleaved-practice)

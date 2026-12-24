@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -79,23 +79,6 @@ const wires = [
   { from: 0, to: 2, path: "M28 50 C48 50 48 75 70 75" },
   { from: 1, to: 2, path: "M70 26 L70 75" },
 ];
-function tiltArt(event: PointerEvent<HTMLDivElement>) {
-  if (
-    event.pointerType !== "mouse" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    return;
-  const art = event.currentTarget,
-    rect = art.getBoundingClientRect();
-  art.style.setProperty(
-    "--tilt-x",
-    (0.5 - (event.clientY - rect.top) / rect.height) * 8 + "deg",
-  );
-  art.style.setProperty(
-    "--tilt-y",
-    ((event.clientX - rect.left) / rect.width - 0.5) * 12 + "deg",
-  );
-}
 export function Home({
   signedIn,
   theme,
@@ -167,8 +150,8 @@ export function Home({
               <em>connections.</em>
             </h1>
             <p>
-              Bring your notes into one private workspace. Link related ideas
-              and see how the pieces fit together.
+              Map a lecture, trace the links between ideas, and turn your course
+              notes into a study session.
             </p>
             <div className="heroActions">
               <button className="primary" onClick={onStart}>
@@ -181,57 +164,35 @@ export function Home({
               </button>
             </div>
           </div>
-          <div
-            className="heroArt"
-            onPointerMove={tiltArt}
-            onPointerLeave={(e) => {
-              e.currentTarget.style.removeProperty("--tilt-x");
-              e.currentTarget.style.removeProperty("--tilt-y");
-            }}
+          <section
+            className="atlasPreview"
+            id="preview"
+            tabIndex={-1}
+            aria-label="Interactive sample workspace"
           >
-            <div className="artSurface">
-              <img
-                src={theme === "light" ? "/weave-light.webp" : "/weave.webp"}
-                width="1050"
-                height="920"
-                fetchPriority="high"
-                alt="Copper and silver threads woven into a continuous three-dimensional knot"
-              />
-            </div>
-          </div>
-        </section>
-        <section className="previewBand" id="preview" tabIndex={-1}>
-          <div className="homeWrap">
-            <div className="previewHeading">
-              <div>
-                <h2>Inside a workspace</h2>
-                <p>
-                  Choose a subject, then follow a connection from one note to
-                  the next.
-                </p>
-              </div>
-              <span className="sampleLabel">
-                <span />
-                Interactive preview
+            <div className="atlasBar">
+              <span>
+                <Network />
+                Sample workspace
               </span>
-            </div>
-            <div
-              className="subjectPicker"
-              role="group"
-              aria-label="Sample subject"
-            >
-              {collections.map((item, i) => (
-                <button
-                  key={item.label}
-                  aria-pressed={subject === i}
-                  onClick={() => {
-                    setSubject(i);
-                    setActive(0);
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
+              <div
+                className="subjectPicker"
+                role="group"
+                aria-label="Sample subject"
+              >
+                {collections.map((item, i) => (
+                  <button
+                    key={item.label}
+                    aria-pressed={subject === i}
+                    onClick={() => {
+                      setSubject(i);
+                      setActive(0);
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="demoWindow">
               <header>
@@ -239,7 +200,7 @@ export function Home({
                   <Network />
                   {collection.title}
                 </span>
-                <span>Sample map</span>
+                <span>3 notes · 3 links</span>
               </header>
               <div className="demoSplit">
                 <div className="demoBoard" aria-label="Sample knowledge map">
@@ -278,7 +239,7 @@ export function Home({
                         onClick={() => setActive(i)}
                       >
                         <I />
-                        {note.title}
+                        <span>{note.title}</span>
                       </button>
                     );
                   })}
@@ -306,7 +267,7 @@ export function Home({
                 </section>
               </div>
             </div>
-          </div>
+          </section>
         </section>
         <HomeStudyTools signedIn={signedIn} onStart={onStart} />
       </main>

@@ -64,15 +64,17 @@ const Card = memo(function Card({ data }: NodeProps<CardNode>) {
         <Handle key={side} type="source" id={side} position={side} />
       ))}
       <div className="cardMeta">
-        <NoteIcon note={note} />
-        <span>{note.tags[0] || "Note"}</span>
+        <span className="cardTag">
+          <NoteIcon note={note} />
+          {note.tags[0] || "Note"}
+        </span>
+        <span className="edgeCount" aria-label={count + " connections"}>
+          <Link2 />
+          {count}
+        </span>
       </div>
       <h3>{note.title}</h3>
       <p>{note.content.slice(0, 240) || "Empty note"}</p>
-      <footer>
-        <Link2 />
-        {count}
-      </footer>
     </article>
   );
 });

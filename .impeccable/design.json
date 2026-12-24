@@ -7,151 +7,151 @@
       "canvas": {
         "role": "neutral",
         "displayName": "canvas",
-        "canonical": "#0c0c0d",
+        "canonical": "#0c110e",
         "tonalRamp": [
-          "#262626",
-          "#434343",
-          "#606061",
-          "#7d7d7e",
-          "#9a9a9b",
-          "#b7b7b8",
-          "#d4d4d4",
-          "#f2f2f2"
+          "#242926",
+          "#3d413e",
+          "#5a5d5b",
+          "#777a78",
+          "#949695",
+          "#b1b3b2",
+          "#cecfcf",
+          "#ececec"
         ]
       },
       "rail": {
         "role": "neutral",
         "displayName": "rail",
-        "canonical": "#101012",
+        "canonical": "#121915",
         "tonalRamp": [
-          "#262626",
-          "#434344",
-          "#5f5f61",
-          "#7c7c7e",
-          "#99999b",
-          "#b6b6b8",
-          "#d4d4d5",
-          "#f2f2f2"
+          "#2a302c",
+          "#414744",
+          "#5e6360",
+          "#7a7e7c",
+          "#979a98",
+          "#b3b5b4",
+          "#d0d1d0",
+          "#ecedec"
         ]
       },
       "paper": {
         "role": "neutral",
         "displayName": "paper",
-        "canonical": "#121214",
+        "canonical": "#171e1a",
         "tonalRamp": [
-          "#262626",
-          "#434344",
-          "#5f5f61",
-          "#7c7c7e",
-          "#99999b",
-          "#b6b6b8",
-          "#d4d4d5",
-          "#f2f2f2"
+          "#2e3431",
+          "#454b48",
+          "#616663",
+          "#7d817f",
+          "#999c9a",
+          "#b5b7b6",
+          "#d1d2d1",
+          "#eceded"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "ink",
-        "canonical": "#f3f1ee",
+        "canonical": "#eff4ed",
         "tonalRamp": [
-          "#272625",
-          "#444341",
-          "#62605e",
-          "#7f7d7a",
-          "#9c9a97",
-          "#b9b7b5",
-          "#d5d4d2",
-          "#f3f2f1"
+          "#f1f5ef",
+          "#f2f6f1",
+          "#f4f8f3",
+          "#f6f9f5",
+          "#f8faf7",
+          "#fafbf9",
+          "#fcfdfb",
+          "#fefefe"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "muted",
-        "canonical": "#aba8a5",
+        "canonical": "#a6b3ac",
         "tonalRamp": [
-          "#272625",
-          "#454341",
-          "#63605d",
-          "#807d7a",
-          "#9d9a97",
-          "#bab7b4",
-          "#d6d4d2",
-          "#f3f2f1"
+          "#afbbb4",
+          "#b8c2bd",
+          "#c2cbc7",
+          "#cdd4d1",
+          "#d8deda",
+          "#e3e7e4",
+          "#edf0ee",
+          "#f8f9f8"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "line",
-        "canonical": "#333235",
+        "canonical": "#344139",
         "tonalRamp": [
-          "#262627",
-          "#434244",
-          "#605f61",
-          "#7d7c7f",
-          "#9a999c",
-          "#b7b6b8",
-          "#d4d3d5",
-          "#f2f2f3"
+          "#48544d",
+          "#5d6761",
+          "#757e78",
+          "#8d9590",
+          "#a6aba8",
+          "#bec2c0",
+          "#d6d9d7",
+          "#eff0ef"
         ]
       },
       "primary": {
         "role": "primary",
         "displayName": "primary",
-        "canonical": "#ffc39b",
+        "canonical": "#c9f277",
         "tonalRamp": [
-          "#382416",
-          "#653f25",
-          "#8e5a38",
-          "#b2764f",
-          "#cf936c",
-          "#e5b18f",
-          "#f6d0b6",
-          "#fff0e2"
+          "#cef385",
+          "#d4f592",
+          "#daf6a3",
+          "#e1f8b3",
+          "#e7f9c3",
+          "#eefbd3",
+          "#f4fce4",
+          "#fbfef4"
         ]
       },
       "inverse": {
         "role": "neutral",
         "displayName": "inverse",
-        "canonical": "#21160e",
+        "canonical": "#142016",
         "tonalRamp": [
-          "#292623",
-          "#49423d",
-          "#695f58",
-          "#877c74",
-          "#a49991",
-          "#c0b6af",
-          "#dad3ce",
-          "#f5f2ef"
+          "#2c362d",
+          "#434d45",
+          "#5f6761",
+          "#7b827d",
+          "#989d98",
+          "#b4b8b4",
+          "#d0d2d0",
+          "#ecedec"
         ]
       },
-      "hero-peach": {
+      "hero-citron": {
         "role": "primary",
-        "displayName": "hero-peach",
-        "canonical": "#ffcaab",
+        "displayName": "hero-citron",
+        "canonical": "#c9f277",
         "tonalRamp": [
-          "#362319",
-          "#603e2a",
-          "#885a3f",
-          "#aa7657",
-          "#c79374",
-          "#dfb196",
-          "#f1cfbb",
-          "#ffefe5"
+          "#cef385",
+          "#d4f592",
+          "#daf6a3",
+          "#e1f8b3",
+          "#e7f9c3",
+          "#eefbd3",
+          "#f4fce4",
+          "#fbfef4"
         ]
       },
       "soft": {
         "role": "neutral",
         "displayName": "soft",
-        "canonical": "#292729",
+        "canonical": "#27342b",
         "tonalRamp": [
-          "#262626",
-          "#434243",
-          "#615f61",
-          "#7e7c7e",
-          "#9b999b",
-          "#b8b6b8",
-          "#d4d3d4",
-          "#f2f2f2"
+          "#3d4840",
+          "#525d55",
+          "#6c756f",
+          "#868d88",
+          "#a0a6a2",
+          "#babebb",
+          "#d4d6d5",
+          "#eeefee"
         ]
       },
       "danger": {
@@ -159,14 +159,14 @@
         "displayName": "danger",
         "canonical": "#ffa69c",
         "tonalRamp": [
-          "#3b1d1a",
-          "#6b322c",
-          "#964941",
-          "#bb6359",
-          "#d88076",
-          "#eda098",
-          "#fcc3bd",
-          "#ffe9e6"
+          "#ffafa6",
+          "#ffb8b0",
+          "#ffc2bc",
+          "#ffcdc8",
+          "#ffd8d3",
+          "#ffe3df",
+          "#ffedeb",
+          "#fff8f7"
         ]
       }
     },
@@ -233,7 +233,7 @@
       "refersTo": "button-primary",
       "description": "Save changes in the primary button style.",
       "html": "<button class=\"ds-button-primary\">Save changes</button>",
-      "css": ".ds-button-primary{font:14px \"DM Sans\",sans-serif;background:#ffc39b;color:#21160e;border:1px solid #ffc39b;padding:10px 15px;border-radius:8px;font-weight:600}.ds-button-primary:hover{filter:brightness(1.1)}.ds-button-primary:focus-visible{outline:3px solid #ffc39b;outline-offset:3px}.ds-button-primary:active{filter:brightness(1.1)}"
+      "css": ".ds-button-primary{font:14px \"Poppins\",sans-serif;background:#c9f277;color:#142016;border:1px solid #c9f277;padding:10px 15px;border-radius:8px;font-weight:600}.ds-button-primary:hover{filter:brightness(1.1)}.ds-button-primary:focus-visible{outline:3px solid #c9f277;outline-offset:3px}.ds-button-primary:active{filter:brightness(1.1)}"
     },
     {
       "name": "Hero action",
@@ -241,7 +241,7 @@
       "refersTo": "hero-action",
       "description": "Create a workspace in the hero action style.",
       "html": "<button class=\"ds-hero-action\">Create a workspace</button>",
-      "css": ".ds-hero-action{font:14px \"DM Sans\",sans-serif;background:#ffcaab;color:#1c1510;border:1px solid #ffcaab;min-height:44px;padding:11px 19px;border-radius:8px;box-shadow:inset 0 1px 0 #ffe1cc;font-weight:600}.ds-hero-action:hover{filter:brightness(1.1)}.ds-hero-action:focus-visible{outline:3px solid #ffc39b;outline-offset:3px}.ds-hero-action:active{filter:brightness(1.1)}"
+      "css": ".ds-hero-action{font:14px \"Poppins\",sans-serif;background:#c9f277;color:#17251d;border:1px solid #c9f277;min-height:44px;padding:11px 19px;border-radius:8px;box-shadow:inset 0 1px 0 #ffe1cc;font-weight:600}.ds-hero-action:hover{filter:brightness(1.1)}.ds-hero-action:focus-visible{outline:3px solid #c9f277;outline-offset:3px}.ds-hero-action:active{filter:brightness(1.1)}"
     },
     {
       "name": "Header navigation",
@@ -249,7 +249,7 @@
       "refersTo": "nav-item",
       "description": "Overview in the header navigation style.",
       "html": "<button class=\"ds-nav-item\">Overview</button>",
-      "css": ".ds-nav-item{font:14px \"DM Sans\",sans-serif;background:transparent;border:0;padding:8px;color:#aba8a5;font-size:13px;font-weight:500}.ds-nav-item:hover{color:#f3f1ee}.ds-nav-item:focus-visible{outline:3px solid #ffc39b;outline-offset:3px}.ds-nav-item:active{color:#f3f1ee}"
+      "css": ".ds-nav-item{font:14px \"Poppins\",sans-serif;background:transparent;border:0;padding:8px;color:#a6b3ac;font-size:13px;font-weight:500}.ds-nav-item:hover{color:#eff4ed}.ds-nav-item:focus-visible{outline:3px solid #c9f277;outline-offset:3px}.ds-nav-item:active{color:#eff4ed}"
     },
     {
       "name": "Dialog input",
@@ -257,7 +257,7 @@
       "refersTo": "dialog-input",
       "description": "Workspace name in the dialog input style.",
       "html": "<input class=\"ds-dialog-input\" aria-label=\"Workspace name\" value=\"JavaScript foundations\">",
-      "css": ".ds-dialog-input{font:14px \"DM Sans\",sans-serif;color:#f3f1ee;background:#0c0c0d;border:1px solid #333235;padding:10px 12px;border-radius:7px;caret-color:#ffc39b}.ds-dialog-input:hover{caret-color:#ffc39b}.ds-dialog-input:focus-visible{outline:3px solid #ffc39b;outline-offset:3px}.ds-dialog-input:active{caret-color:#ffc39b}"
+      "css": ".ds-dialog-input{font:14px \"Poppins\",sans-serif;color:#eff4ed;background:#0c110e;border:1px solid #344139;padding:10px 12px;border-radius:7px;caret-color:#c9f277}.ds-dialog-input:hover{caret-color:#c9f277}.ds-dialog-input:focus-visible{outline:3px solid #c9f277;outline-offset:3px}.ds-dialog-input:active{caret-color:#c9f277}"
     },
     {
       "name": "Tag filter",
@@ -265,7 +265,7 @@
       "refersTo": "tag-filter",
       "description": "JavaScript in the tag filter style.",
       "html": "<button class=\"ds-tag-filter\" aria-pressed=\"true\">JavaScript</button>",
-      "css": ".ds-tag-filter{font:14px \"DM Sans\",sans-serif;background:transparent;color:#f3f1ee;border:1px solid #333235;padding:4px 8px;border-radius:6px;font-size:12px}.ds-tag-filter:hover{background:#292729}.ds-tag-filter:focus-visible{outline:3px solid #ffc39b;outline-offset:3px}.ds-tag-filter:active{background:#292729}.ds-tag-filter[aria-pressed=true]{background:#292729;color:#ffc39b}"
+      "css": ".ds-tag-filter{font:14px \"Poppins\",sans-serif;background:transparent;color:#eff4ed;border:1px solid #344139;padding:4px 8px;border-radius:6px;font-size:12px}.ds-tag-filter:hover{background:#27342b}.ds-tag-filter:focus-visible{outline:3px solid #c9f277;outline-offset:3px}.ds-tag-filter:active{background:#27342b}.ds-tag-filter[aria-pressed=true]{background:#27342b;color:#c9f277}"
     },
     {
       "name": "Preview node",
@@ -273,21 +273,21 @@
       "refersTo": "preview-node",
       "description": "JavaScript fundamentals in the preview node style.",
       "html": "<button class=\"ds-preview-node\" aria-pressed=\"true\">JavaScript fundamentals</button>",
-      "css": ".ds-preview-node{font:14px \"DM Sans\",sans-serif;background:#1d1c1f;color:#f3f1ee;border:1px solid #454247;min-height:46px;padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 5px 16px #0003}.ds-preview-node:hover{background:#292729}.ds-preview-node:focus-visible{outline:3px solid #ffc39b;outline-offset:3px}.ds-preview-node:active{background:#292729}.ds-preview-node[aria-pressed=true]{background:#30241f;border-color:#ad7b5b;color:#ffdec8}"
+      "css": ".ds-preview-node{font:14px \"Poppins\",sans-serif;background:#f9fbf1;color:#eff4ed;border:1px solid #454247;min-height:46px;padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 5px 16px #0003}.ds-preview-node:hover{background:#27342b}.ds-preview-node:focus-visible{outline:3px solid #c9f277;outline-offset:3px}.ds-preview-node:active{background:#27342b}.ds-preview-node[aria-pressed=true]{background:#293a24;border-color:#80a45d;color:#d7edbd}"
     }
   ],
   "narrative": {
-    "northStar": "The woven knot",
-    "overview": "Copper and silver threads loop through one another against a near-black field. The landing page gives this image as much room as the headline. Inside a workspace, fine wires carry the same idea into a map that students can read and edit.",
+    "northStar": "The folded field notebook",
+    "overview": "A folded M and a working sample map introduce a private notebook for connected ideas.",
     "keyCharacteristics": [
-      "Warm off-white type and peach actions on charcoal surfaces.",
-      "A single italic serif line in the hero, with upright serif titles on note cards.",
-      "Fine borders, dots and wires that keep the map legible around the notes."
+      "Citron actions on pine surfaces, with a light paper theme.",
+      "Topic labels share a row with connection counts.",
+      "Poppins controls and Newsreader notebook headings."
     ],
     "rules": [],
     "dos": [
       "Do pair the selected map note with its title and details.",
-      "Do keep the hero artwork proportionate when it moves below the copy."
+      "Keep all sample map controls usable at phone widths."
     ],
     "donts": [
       "Don't use the error color for selected notes.",

@@ -58,20 +58,19 @@ try {
   assert.equal(await root.getAttribute("data-theme"), "dark");
   await page.getByRole("button", { name: "Switch to light mode" }).click();
   await page.getByRole("button", { name: "Switch to dark mode" }).waitFor();
-  await page.waitForFunction(() => {
-    const art = document.querySelector(".heroArt img");
-    return (
-      art.complete &&
-      art.naturalWidth > 0 &&
-      art.currentSrc.endsWith("/weave-light.webp")
-    );
-  });
+  await page.locator(".atlasPreview .miniNode[aria-pressed=true]").waitFor();
+  assert.equal(
+    await page
+      .locator(".homeNav .brand img")
+      .evaluate((image) => image.complete && image.naturalWidth > 0),
+    true,
+  );
   assert.equal(await root.getAttribute("data-theme"), "light");
   assert.equal(
     await page
       .locator(".home")
       .evaluate((home) => getComputedStyle(home).backgroundColor),
-    "rgb(248, 244, 238)",
+    "rgb(243, 246, 239)",
   );
   await page.reload();
   await page.getByRole("button", { name: "Switch to dark mode" }).waitFor();
@@ -332,7 +331,7 @@ try {
   });
   const mobile = await phone.newPage();
   await mobile.goto(origin);
-  await mobile.locator(".heroArt img").waitFor();
+  await mobile.locator(".atlasPreview .miniNode").first().waitFor();
   await mobile.getByRole("button", { name: "Switch to light mode" }).tap();
   await mobile.getByRole("button", { name: "Switch to dark mode" }).tap();
   assert.equal(await mobile.locator("html").getAttribute("data-theme"), "dark");
