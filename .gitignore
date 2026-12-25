@@ -5,3 +5,4 @@ dist/
 .impeccable/
 *.log
 .vercel/
+/docs/

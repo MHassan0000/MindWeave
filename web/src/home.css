@@ -4,10 +4,10 @@
   --control-bg: #242427;
   --control-line: #55555a;
   --accent-bg: #2d2d30;
-  --accent-line: #77777f;
-  --accent-ink: #ededf0;
-  --hero-accent: #eeedea;
-  --hero-action-inset: #ffffff;
+  --accent-line: #759871;
+  --accent-ink: #c0e6b8;
+  --hero-accent: #b8e5ac;
+  --hero-action-inset: #d9f2d3;
   --hero-action-ink: #171718;
   --trace: #c5c5cb;
 }
@@ -261,14 +261,14 @@
 .demoWindow {
   --board: #151517;
   --grid: #55555c80;
-  --board-ink: #e7e7e9;
+  --board-ink: #c1ddba;
   --board-wire: #888890;
   --node-paper: #262629;
   --node-ink: #f1f1f3;
   --node-rim: #626268;
   --node-hover: #313135;
-  --selected-paper: #e8e8e5;
-  --selected-ink: #171719;
+  --selected-paper: #b8dcb0;
+  --selected-ink: #172419;
   background: var(--board);
 }
 [data-theme="light"] .demoWindow {
@@ -435,6 +435,9 @@
   font-size: 12px;
   padding: 5px 8px;
   background: var(--control-bg);
+}
+[data-theme="dark"] .sampleLinks button {
+  color: var(--accent-ink);
 }
 .sampleLinks button:hover {
   background: var(--soft);
