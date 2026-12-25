@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+export class MailConfigurationError extends Error {}
 
 const required = {
   smtp: [
@@ -21,7 +22,7 @@ const required = {
 function mailProvider(env) {
   const provider = env.MAIL_PROVIDER || "smtp";
   if (!Object.hasOwn(required, provider))
-    throw new Error("MAIL_PROVIDER must be emailjs or smtp.");
+    throw new MailConfigurationError("MAIL_PROVIDER must be emailjs or smtp.");
   return provider;
 }
 
@@ -34,7 +35,7 @@ export function missingMailEnvironment(env) {
 export function createMailer(env, request = fetch) {
   const missing = missingMailEnvironment(env);
   if (missing.length)
-    throw new Error(
+    throw new MailConfigurationError(
       "Configure the mail environment variables: " + missing.join(", "),
     );
 
@@ -89,7 +90,7 @@ export function createMailer(env, request = fetch) {
     port < 1 ||
     port > 65535
   )
-    throw new Error("Check SMTP_PORT and SMTP_SECURE.");
+    throw new MailConfigurationError("Check SMTP_PORT and SMTP_SECURE.");
   const transport = nodemailer.createTransport({
     host: env.SMTP_HOST,
     port,

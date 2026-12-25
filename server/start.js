@@ -2,35 +2,43 @@ import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { createMailer } from "./mail.js";
 import { User, Workspace, Throttle, Publication, Review } from "./models.js";
+export class StartupError extends Error {}
+
 export async function initialize(env, localSend) {
   const secure = env.NODE_ENV === "production";
   for (const key of ["MONGODB_URI", "SESSION_SECRET", "APP_ORIGIN"]) {
     if (!env[key] || env[key].includes("REPLACE_"))
-      throw new Error(
+      throw new StartupError(
         "Set " + key + " in the environment before starting the service.",
       );
   }
-  const origin = new URL(env.APP_ORIGIN);
+  const origin = URL.parse(env.APP_ORIGIN);
   if (
-    origin.origin !== env.APP_ORIGIN ||
-    (secure && origin.protocol !== "https:") ||
-    env.SESSION_SECRET.length < 32
+    !origin ||
+    origin.origin !== env.APP_ORIGIN.replace(/\/$/, "") ||
+    (secure && origin.protocol !== "https:")
   )
-    throw new Error("Check APP_ORIGIN and SESSION_SECRET.");
+    throw new StartupError("Set APP_ORIGIN to the public origin (HTTPS in production).");
+  if (env.SESSION_SECRET.length < 32)
+    throw new StartupError("SESSION_SECRET must contain at least 32 characters.");
   const proxy = Number(env.TRUST_PROXY_HOPS || 0);
   if (!Number.isInteger(proxy) || proxy < 0)
-    throw new Error("Invalid TRUST_PROXY_HOPS.");
+    throw new StartupError("Invalid TRUST_PROXY_HOPS.");
   const send = localSend || createMailer(env);
   await mongoose.connect(env.MONGODB_URI, {
     serverSelectionTimeoutMS: 8000,
     maxPoolSize: 8,
     maxIdleTimeMS: 60000,
+  }).catch((error) => {
+    throw new StartupError("MongoDB connection failed (" + error.name + (Number.isInteger(error.code) ? ", code " + error.code : "") + ").");
   });
   await Promise.all(
     [User, Workspace, Throttle, Publication, Review].map((model) =>
       model.init(),
     ),
-  );
+  ).catch((error) => {
+    throw new StartupError("MongoDB collection or index initialization failed (" + error.name + (Number.isInteger(error.code) ? ", code " + error.code : "") + ").");
+  });
   return createApp({
     origin: origin.origin,
     secret: env.SESSION_SECRET,

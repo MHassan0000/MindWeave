@@ -1,4 +1,5 @@
-import { initialize } from "../server/start.js";
+import { initialize, StartupError } from "../server/start.js";
+import { MailConfigurationError } from "../server/mail.js";
 
 let application;
 
@@ -12,6 +13,7 @@ export default async function handler(req, res) {
   try {
     application ??= initialize({
       ...process.env,
+      TRUST_PROXY_HOPS: process.env.TRUST_PROXY_HOPS || "1",
       NODE_ENV: "production",
     }).catch((error) => {
       application = undefined;
@@ -20,7 +22,8 @@ export default async function handler(req, res) {
     const app = await application;
     return app(req, res);
   } catch (error) {
-    console.error("API initialization failed", error.name);
+    const configurationError = error instanceof StartupError || error instanceof MailConfigurationError;
+    console.error("API initialization failed", configurationError ? error.message : error.name);
     res.setHeader("Cache-Control", "no-store");
     res.statusCode = 503;
     res.setHeader("Content-Type", "application/json");

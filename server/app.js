@@ -64,12 +64,12 @@ export function createApp({ origin, secret, secure = false, proxy = 0, send }) {
     res.json({ csrf: req.session.csrf });
   });
   api.use((req, res, next) => {
-    if (
-      !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
-      (!allowedOrigins.has(req.get("origin")) ||
-        !req.session.csrf ||
-        req.get("x-csrf-token") !== req.session.csrf)
-    )
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+    if (!allowedOrigins.has(req.get("origin")))
+      throw fail(403, "Open MindWeave at its configured site address and try again.");
+    if (!req.session.csrf)
+      throw fail(403, "Your session could not be restored. Allow cookies for this site and try again.");
+    if (req.get("x-csrf-token") !== req.session.csrf)
       throw fail(403, "Refresh the page and try again.");
     next();
   });

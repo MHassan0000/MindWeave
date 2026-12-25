@@ -72,7 +72,6 @@ test(
       MONGODB_URI: db.getUri("test"),
       APP_ORIGIN: "https://workspace.example.test",
       SESSION_SECRET: "isolated-function-test-secret-at-least-thirty-two-bytes",
-      TRUST_PROXY_HOPS: "1",
       MAIL_PROVIDER: "smtp",
       SMTP_HOST: "localhost",
       SMTP_PORT: "587",
@@ -81,6 +80,7 @@ test(
       SMTP_PASS: "isolated-test",
       MAIL_FROM: "test@example.test",
     });
+    delete process.env.TRUST_PROXY_HOPS;
     const warm = await Promise.all(
       ["ready", "v1/auth/csrf"].map((route) =>
         request(vercelHandler)
@@ -92,6 +92,14 @@ test(
     );
     assert.equal(warm[0].body.ready, true);
     assert.match(warm[1].headers["set-cookie"][0], /Secure/);
+    await request(vercelHandler)
+      .post("/api/entry?mwRoute=v1/auth/login")
+      .set("Origin", process.env.APP_ORIGIN)
+      .set("X-Forwarded-Proto", "https")
+      .set("Cookie", warm[1].headers["set-cookie"][0].split(";")[0])
+      .set("X-CSRF-Token", warm[1].body.csrf)
+      .send({})
+      .expect(400);
     const mail = new Map();
     let rejectMail = false;
     const origin = "http://localhost:5173";
