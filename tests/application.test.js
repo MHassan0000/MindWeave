@@ -152,6 +152,22 @@ test(
     const pass = "a long test password";
     const address = "student@example.test";
     const signup = { email: address, name: "Student", password: pass };
+    for (const route of [
+      "register",
+      "login",
+      "forgot-password",
+      "resend-verification",
+    ]) {
+      const invalid = await a.write("post", "/auth/" + route, {
+        ...signup,
+        email: "invalid",
+      });
+      assert.equal(invalid.status, 400);
+      assert.equal(
+        invalid.body.message,
+        "Enter a valid email address, such as name@example.com.",
+      );
+    }
     rejectMail = true;
     const failed = await a.write("post", "/auth/register", signup);
     assert.equal(failed.status, 503);
@@ -180,8 +196,12 @@ test(
         200,
       );
       assert.equal(
-        (await c.write("post", "/auth/login", { email, password: pass }))
-          .status,
+        (
+          await c.write("post", "/auth/login", {
+            email: " " + email.toUpperCase() + " ",
+            password: pass,
+          })
+        ).status,
         403,
       );
       const verification = mail.get(email);

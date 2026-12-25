@@ -117,6 +117,7 @@ export function Auth({
     reset: "Choose a new password",
   };
   function change(m: string) {
+    if (busy) return;
     modeSet(m);
     msg("");
     err("");
@@ -139,7 +140,7 @@ export function Auth({
       const r = await api<{ user?: User; message: string }>(
         "/auth/" + route,
         "POST",
-        { ...fields, token },
+        mode === "verify" || mode === "reset" ? { ...fields, token } : fields,
       );
       if (r.user) {
         login(r.user);
@@ -177,7 +178,7 @@ export function Auth({
                 ? "Choose a new password for your MindWeave account."
                 : "Use the email address associated with your account."}
       </p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} onInput={() => err("")}>
         {mode === "register" && (
           <label>
             Your name

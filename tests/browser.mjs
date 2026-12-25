@@ -195,6 +195,8 @@ try {
   await page.getByRole("button", { name: "Confirm import" }).click();
   await page.getByText("Saved to your library").waitFor();
   const workspaceUrl = page.url();
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  await page.reload();
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await page.getByRole("button", { name: "Expand sidebar" }).waitFor();
   await page.reload();

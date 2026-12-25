@@ -58,9 +58,9 @@ export function WorkspaceSidebar({
 }: Props) {
   const [compact, setCompact] = useState(() => {
     try {
-      return localStorage.getItem(preference) === "1";
+      return localStorage.getItem(preference) !== "0";
     } catch {
-      return false;
+      return true;
     }
   });
   const searchBox = useRef<HTMLInputElement>(null);

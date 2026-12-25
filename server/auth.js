@@ -7,15 +7,25 @@ import { User, Throttle } from "./models.js";
 export const fail = (status, message) =>
   Object.assign(new Error(message), { status });
 const digest = (value) => createHash("sha256").update(value).digest("hex");
+const emailMessage = "Enter a valid email address, such as name@example.com.";
 const emailSchema = z
-  .email()
-  .max(254)
-  .transform((s) => s.toLowerCase());
+  .string({ error: emailMessage })
+  .trim()
+  .toLowerCase()
+  .pipe(
+    z
+      .email({ pattern: z.regexes.html5Email, error: emailMessage })
+      .max(254, emailMessage),
+  );
 const passwordSchema = z
-  .string()
+  .string({ error: "Enter a password." })
   .min(12, "Use at least 12 characters.")
-  .max(128);
-const tokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
+  .max(128, "Use a password of 128 characters or fewer.");
+const linkMessage =
+  "This link is incomplete. Open the full link from your email or request a new one.";
+const tokenSchema = z
+  .string({ error: linkMessage })
+  .regex(/^[a-f0-9]{64}$/, linkMessage);
 const hash = (password) =>
   argon2.hash(password, {
     type: argon2.argon2id,
@@ -39,6 +49,10 @@ export async function requireUser(req, res, next) {
 }
 export function authRouter({ origin, send }) {
   const router = Router();
+  router.use((req, res, next) => {
+    if (req.method === "POST" && req.body == null) req.body = {};
+    next();
+  });
   const dummy = hash(randomBytes(32).toString("hex"));
   async function issue(user, kind) {
     const token = randomBytes(32).toString("hex");
@@ -129,7 +143,11 @@ export function authRouter({ origin, send }) {
     const { email, name, password } = z
       .object({
         email: emailSchema,
-        name: z.string().trim().min(1).max(80),
+        name: z
+          .string({ error: "Enter your name." })
+          .trim()
+          .min(1, "Enter your name.")
+          .max(80, "Use a name of 80 characters or fewer."),
         password: passwordSchema,
       })
       .parse(req.body);
@@ -178,7 +196,13 @@ export function authRouter({ origin, send }) {
   });
   router.post("/login", async (req, res) => {
     const { email, password } = z
-      .object({ email: emailSchema, password: z.string().max(128) })
+      .object({
+        email: emailSchema,
+        password: z
+          .string({ error: "Enter your password." })
+          .min(1, "Enter your password.")
+          .max(128, "Use a password of 128 characters or fewer."),
+      })
       .parse(req.body);
     const user = await User.findOne({ email });
     const valid = await argon2.verify(
@@ -227,6 +251,11 @@ export function authRouter({ origin, send }) {
     if (!user)
       throw fail(400, "This reset link has expired or was already used.");
     res.json({ message: "Password updated. Sign in with your new password." });
+  });
+  router.use((error, req, res, next) => {
+    if (error instanceof z.ZodError)
+      return res.status(400).json({ message: error.issues[0].message });
+    next(error);
   });
   return router;
 }
