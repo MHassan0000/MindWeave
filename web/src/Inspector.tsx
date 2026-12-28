@@ -1,4 +1,10 @@
-import { useId, useState } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   FilePenLine,
   Focus,
@@ -15,6 +21,8 @@ import { Dialog } from "./Dialogs";
 import { templates, outline } from "./noteTemplates";
 import { useDrawer } from "./useDrawer";
 export function Inspector({
+  width,
+  resize,
   note,
   map,
   close,
@@ -29,6 +37,8 @@ export function Inspector({
   unlink,
   remove,
 }: {
+  width: number;
+  resize: (width: number) => void;
   note: Note;
   map: MapData;
   close: () => void;
@@ -51,8 +61,77 @@ export function Inspector({
   const related = map.connections
     .filter((e) => e.source === note.id || e.target === note.id)
     .map((e) => (e.source === note.id ? e.target : e.source));
+  const panelId = useId();
+  const gripOffset = useRef(0);
+  const [limit, setLimit] = useState(640);
+  useLayoutEffect(() => {
+    const parent = drawer.current?.parentElement;
+    if (!parent) return;
+    const measure = () =>
+      setLimit(Math.min(640, Math.floor(parent.clientWidth * 0.58)));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [drawer]);
+  const minimum = Math.min(280, limit);
+  const bounded = (value: number) =>
+    Math.max(minimum, Math.min(limit, Math.round(value)));
+  const shownWidth = bounded(width);
+  useLayoutEffect(() => {
+    drawer.current?.querySelector(".inspectBody")?.scrollTo(0, 0);
+  }, [drawer, note.id]);
   return (
-    <aside ref={drawer} className="inspector">
+    <aside
+      ref={drawer}
+      className="inspector"
+      id={panelId}
+      style={{ "--inspect-width": shownWidth + "px" } as CSSProperties}
+    >
+      <div
+        className="inspectGrip"
+        role="separator"
+        tabIndex={0}
+        aria-label="Resize note details"
+        aria-orientation="vertical"
+        aria-controls={panelId}
+        aria-valuemin={minimum}
+        aria-valuemax={limit}
+        aria-valuenow={shownWidth}
+        aria-valuetext={shownWidth + " pixels"}
+        title="Drag to resize note details"
+        onPointerDown={(event) => {
+          if (event.button !== 0 || !event.isPrimary || !drawer.current) return;
+          gripOffset.current =
+            event.clientX - drawer.current.getBoundingClientRect().left;
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (
+            !drawer.current ||
+            !event.currentTarget.hasPointerCapture(event.pointerId)
+          )
+            return;
+          resize(
+            bounded(
+              drawer.current.getBoundingClientRect().right -
+                event.clientX +
+                gripOffset.current,
+            ),
+          );
+        }}
+        onKeyDown={(event) => {
+          const sizes: Record<string, number> = {
+            ArrowLeft: shownWidth + 16,
+            ArrowRight: shownWidth - 16,
+            Home: minimum,
+            End: limit,
+          };
+          if (!(event.key in sizes)) return;
+          event.preventDefault();
+          resize(bounded(sizes[event.key]));
+        }}
+      />
       <header>
         <span>
           <FilePenLine />
@@ -77,18 +156,20 @@ export function Inspector({
           ))}
         </div>
         <p className="bodyText">{note.content || "This note is empty."}</p>
-        <button disabled={disabled} onClick={edit}>
-          <FilePenLine />
-          Edit note
-        </button>
-        <button onClick={focus} disabled={disabled || focused}>
-          <Focus />
-          {focused ? "Focused on this note" : "Focus on this note"}
-        </button>
-        <button disabled={disabled} onClick={review}>
-          <Link2 />
-          Review this topic
-        </button>
+        <div className="inspectActions">
+          <button className="primary" disabled={disabled} onClick={edit}>
+            <FilePenLine />
+            Edit note
+          </button>
+          <button onClick={focus} disabled={disabled || focused}>
+            <Focus />
+            {focused ? "Focused on this note" : "Focus on this note"}
+          </button>
+          <button disabled={disabled} onClick={review}>
+            <Link2 />
+            Review this topic
+          </button>
+        </div>
         <section className="related">
           <h3>
             <Link2 />

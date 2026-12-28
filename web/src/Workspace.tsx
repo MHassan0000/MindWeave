@@ -61,6 +61,7 @@ export function Workspace({
   select: (id: string | null) => void;
 }) {
   const [panel, setPanel] = useState("");
+  const [inspectorWidth, setInspectorWidth] = useState(380);
   const [editing, edit] = useState<Note | null>(null),
     [query, search] = useState(""),
     [tag, setTag] = useState(""),
@@ -610,6 +611,8 @@ export function Workspace({
             </section>
             {note && (
               <Inspector
+                width={inspectorWidth}
+                resize={setInspectorWidth}
                 note={note}
                 map={map}
                 close={closeInspector}

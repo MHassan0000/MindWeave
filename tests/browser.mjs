@@ -304,6 +304,19 @@ try {
     movedMap.notes.length,
   );
   assert.equal(await camera(), beforeFocus);
+  const grip = page.getByRole("separator", { name: "Resize note details" });
+  const gripBox = await grip.boundingBox();
+  const panelWidth = () => page.locator(".inspector").evaluate((el) => el.clientWidth);
+  const originalWidth = await panelWidth();
+  const gripX = gripBox.x + gripBox.width / 2;
+  const gripY = gripBox.y + gripBox.height / 2;
+  await page.mouse.move(gripX, gripY);
+  await page.mouse.down();
+  await page.mouse.move(gripX - 80, gripY, { steps: 5 });
+  await page.mouse.up();
+  assert.equal(await panelWidth(), originalWidth + 80);
+  await grip.press("ArrowRight");
+  assert.equal(await panelWidth(), originalWidth + 64);
   await page.getByRole("button", { name: "Close note details" }).click();
   const beforeZoom = await camera();
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
