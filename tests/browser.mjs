@@ -317,6 +317,27 @@ try {
   assert.equal(await panelWidth(), originalWidth + 80);
   await grip.press("ArrowRight");
   assert.equal(await panelWidth(), originalWidth + 64);
+  // Exercise the short laptop layout with the topic strip and the widest panel.
+  await page.setViewportSize({ width: 1228, height: 564 });
+  await page.getByRole("button", { name: "Fit map", exact: true }).click();
+  await page.locator('.react-flow__node[data-id="events"] .graphCard').click();
+  await page.getByRole("button", { name: "Focus on this note" }).click();
+  await grip.press("End");
+  for (const width of [1228, 960, 768]) {
+    await page.setViewportSize({ width, height: 564 });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector(".surface").getBoundingClientRect();
+      const card = document.querySelector('.react-flow__node[data-id="events"]')
+        ?.getBoundingClientRect();
+      const panel = document.querySelector(".inspector").getBoundingClientRect();
+      return card?.width > 0 && card.left >= canvas.left && card.right <= canvas.right
+        && card.top >= canvas.top && card.bottom <= canvas.bottom
+        && panel.width < canvas.width && panel.bottom <= innerHeight
+        && document.documentElement.scrollWidth <= innerWidth;
+    });
+  }
+  await page.getByRole("button", { name: "Show full map" }).click();
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Close note details" }).click();
   const beforeZoom = await camera();
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();

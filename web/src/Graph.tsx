@@ -8,6 +8,7 @@ import {
   Panel,
   useNodesState,
   useReactFlow,
+  useStore,
   useNodesInitialized,
   ReactFlowProvider,
   type Node,
@@ -191,6 +192,38 @@ function Canvas({
   }, [map.connections, map.notes]);
   const flow = useReactFlow();
   const measured = useNodesInitialized();
+  const width = useStore((state) => state.width);
+  const height = useStore((state) => state.height);
+  useLayoutEffect(() => {
+    if (!active || !measured || focusNode || !width || !height) return;
+    const bounds = flow.getNodesBounds([active]);
+    if (!bounds.width || !bounds.height) return;
+    const viewport = flow.getViewport();
+    const margin = 12;
+    const zoom = Math.max(
+      0.15,
+      Math.min(
+        viewport.zoom,
+        (width - 2 * margin) / bounds.width,
+        (height - 2 * margin) / bounds.height,
+      ),
+    );
+    // Preserve the user's framing on each axis that already fits.
+    const contain = (
+      offset: number,
+      start: number,
+      size: number,
+      extent: number,
+    ) =>
+      Math.max(
+        margin - start * zoom,
+        Math.min(offset, extent - margin - (start + size) * zoom),
+      );
+    const x = contain(viewport.x, bounds.x, bounds.width, width);
+    const y = contain(viewport.y, bounds.y, bounds.height, height);
+    if (x !== viewport.x || y !== viewport.y || zoom !== viewport.zoom)
+      void flow.setViewport({ x, y, zoom });
+  }, [active, measured, width, height, focusNode, flow]);
   useEffect(() => {
     if (!focusNode || !measured) return;
     const frame = requestAnimationFrame(() => {

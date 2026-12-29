@@ -68,7 +68,7 @@ export function Inspector({
     const parent = drawer.current?.parentElement;
     if (!parent) return;
     const measure = () =>
-      setLimit(Math.min(640, Math.floor(parent.clientWidth * 0.58)));
+      setLimit(Math.min(640, Math.floor(parent.clientWidth * 0.42)));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(parent);
